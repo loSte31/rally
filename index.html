@@ -196,28 +196,21 @@ button{color:white;background:#344850;cursor:pointer}button:hover{filter:brightn
 #netURL{font-family:monospace}#netBox p{line-height:1.4;margin:5px 0}
 #mapPrefs{font-size:14px;color:#c4d5e0}#mapPrefs summary,#recent summary{font-weight:bold}
 #cabin{pointer-events:none}
-#signal,.mobile #signal{top:26%;line-height:1;width:100%;font-size:clamp(10px,min(2.6vh,1.35vw),18px);z-index:1}
-.gridCard{font:700 1em Arial;width:min(24em,49vw);margin:auto;padding:.95em 1.3em;background:linear-gradient(160deg,#142838f7,#08121af5);border:1px solid #72849477;box-shadow:0 9px 36px #0006;border-radius:1em}
-.treeLights,.revs,.revTicks{display:flex;align-items:center;justify-content:space-between}
-.treeLights{padding:.32em .45em;background:#040910;border-radius:2em;border-bottom:1px solid #566472}
-.treeLights i{width:3.1em;height:3.1em;border-radius:50%;background:#241920;box-shadow:inset 0 0 0 .22em #101921}
-.treeLights .redOn{background:radial-gradient(circle at 42% 34%,#ffb08d,#ff302a 45%,#bb1016 78%);box-shadow:0 0 1.25em #fa221eaa,inset 0 0 0 .15em #ff634e}
-.revs{margin:.5em 0;gap:.5em}.revs small{font:700 .65em Arial;letter-spacing:.08em;margin-right:auto}
-#revNo{font:italic 900 2.2em/1 Arial;font-variant-numeric:tabular-nums}#revCmd{letter-spacing:0;font:italic 900 1.1em Arial}
-.revTrack{position:relative;background:linear-gradient(to right,#628298 43.33%,#b4fa31 43.33% 62.22%,#ed5336 62.22%);height:.84em;border-radius:3px}
-#revPin{position:absolute;background:white;width:.28em;height:1.55em;top:-.36em;box-shadow:0 0 0 2px #111;border-radius:2px}
-.revTicks{font:.78em monospace;margin-top:.54em}.revTicks span:nth-child(2){color:#c4ff47}
-.revTip{font:bold .73em Arial;letter-spacing:.03em;color:#cad9df;margin-top:.8em}
-.goFlash{font:bold italic 1.4em Arial;padding:.35em .8em;border-radius:4px;background:#081621dc}
-@media(max-height:500px){.gridCard{font-size:min(2.95vh,1.93vw)}#signal,.mobile #signal{top:24%}}
 
+#signal,.mobile #signal{top:22%;line-height:1;width:100%;font-size:clamp(10px,min(2.6vh,1.35vw),18px);z-index:1;pointer-events:none}
+.treeLights{display:flex;align-items:center;justify-content:space-between;margin:auto;width:min(42vw,43vh,380px);padding:min(.78vh,.75vw);background:linear-gradient(#30383e,#070b0e 45%);border:1px solid #53606a;border-radius:20vh;box-shadow:0 .6vh 1.6vh #0007}
+.treeLights i{width:17.5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 34%,#402125,#170f13 80%);box-shadow:0 1px #505056,inset 0 0 0 .4vh #07090c}
+.treeLights .redOn{background:radial-gradient(circle at 42% 34%,#ffb08d,#ff302a 45%,#bb1016 78%);box-shadow:0 0 1.9vh #fa221eaa,inset 0 0 0 .28vh #ff634e}
+.launchDial{position:absolute;top:31vh;left:50%;transform:translateX(-50%);width:min(44vh,46vw);overflow:visible;font:700 16px Arial;letter-spacing:0;text-shadow:none}
+.goFlash{display:inline-block;font:900 italic clamp(15px,3.8vh,34px) Arial;padding:.35em .8em;border-radius:5px;background:#081621df;animation:launchFade 1.27s both}
+@keyframes launchFade{0%{transform:scale(.88)}12%,76%{transform:scale(1);opacity:1}100%{opacity:0}}
 body:not(.mobile) #pacenotes{left:44%}
 </style>
 <section id="launch"><article><small class="lime">/// Appennino · Rally Club</small>
 <h2 id="bootTitle">Avvio del gioco</h2>
 <p id="bootInfo">Attiva JavaScript e WebGL per giocare.</p><div id="bootGuide">Se il caricamento si interrompe, riapri la pagina in Safari, Chrome, Edge o Firefox.</div></article></section>
 <canvas id="view"></canvas>
-<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v19</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
+<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v19.1</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
  <header><span id="pinCount">0 / 7</span><button id="undoPin">↶ Elimina ultimo punto</button><button id="clearPins">Azzera</button><button id="leaveMap">Espandi</button></header>
  <div id="geoArea">
   <div id="geoTiles"></div><div id="geoLines"></div>
@@ -1695,18 +1688,34 @@ function gridStep(){
  gridRPM=rev(gridRPM,down);stageTime=(600-++gridTick)/120;
  if(gridTick===600){launch=launchAt(gridRPM);state='run';keys.Space=false;lastHUD=-100}
 }
-function startPanel(){
- let count=state==='count',light=Math.ceil(stageTime),tone=launchAt(gridRPM);
- let result=launch===1?'PARTENZA PERFETTA':launch<0?'SLITTAMENTO':'VIA!';
- let signal=$('signal');
- if(!count){signal.innerHTML=state==='run'&&elapsed<1.3?'<span class="goFlash" style="color:'+(launch<0?'#ff8b57':'#d5ff51')+'">'+result+'</span>':'';return}
- const col=tone>0?'#c3ff45':tone<0?'#ff705a':'#d5edff';
- if(!signal.querySelector?.('.treeLights')){
-  signal.innerHTML='<div class="gridCard"><div class="treeLights">'+('<i></i>'.repeat(5))+'</div><div class="revs"><span id="revNo"></span><small>GIRI / MIN</small><b id="revCmd"></b></div><div class="revTrack"><i id="revPin"></i></div><div class="revTicks"><span>0</span><span>3.900 – 5.600</span><span>9.000</span></div><div class="revTip">FRENO AUTO &nbsp;·&nbsp; '+(mobile?'DOSA IL GAS':'DOSA W / ↑')+' &nbsp;·&nbsp; RESTA NEL VERDE</div></div>'
+
+function launchDial(){
+ const point=(n,r)=>{let a=PI*(.755+1.49*n/9);return [150+r*cos(a),150+r*sin(a)]};
+ const arc=(a,b,col)=>'<path d="M'+point(a,133)+' A133 133 0 0 1 '+point(b,133)+'" stroke="'+col+'" stroke-width="12" fill="none"/>';
+ let face='<svg class="launchDial" viewBox="0 0 300 300" text-anchor="middle" fill="#fff" aria-label="Contagiri di partenza"><circle cx="150" cy="150" r="147" fill="#06101b" fill-opacity=".72" stroke="#adbfcc" stroke-width="2"/><circle cx="150" cy="150" r="142" fill="none" stroke="#020507" stroke-width="4"/>';
+ face+=arc(0,3.87,'#73bcf2')+arc(3.9,5.6,'#acff31')+arc(5.63,9,'#ff553a');
+ for(let i=0;i<=45;i++){
+  const n=i/5,major=i%5===0,[x,y]=point(n,93);
+  face+='<path d="M'+point(n,124)+' L'+point(n,major?108:117)+'" stroke="#fff" stroke-width="'+(major?3:1.55)+'"/>';
+  if(major)face+='<text x="'+x+'" y="'+(y+6)+'" font-size="19">'+n+'</text>'
  }
+ return face+'<text x="150" y="101" font-size="12" fill="#d2dee6">RPM × 1000</text><g id="launchNeedle"><path d="M119 144 L284 148 L284 152 L119 156 Z" stroke="#220d06" stroke-width="2" fill="#ff5326"/><path d="M149 147 L281 149" stroke="#fff2b0" stroke-width="1.6"/></g><circle cx="150" cy="150" r="14" fill="#131b22" stroke="#79888e" stroke-width="3"/><circle cx="150" cy="150" r="6" fill="#313b42"/><text id="revNo" x="150" y="208" font-size="34" font-weight="900"></text><text x="150" y="239" font-size="17" fill="#bdff5b">3.900 – 5.600</text><text x="150" y="260" font-size="12" fill="#ebf0f3">DOSA IL GAS</text></svg>'
+}
+let gridMessage='';
+function startPanel(){
+ const signal=$('signal');
+ if(state!=='count'){
+  const msg=state==='run'&&elapsed<1.3?(launch===1?'PARTENZA PERFETTA':launch<0?'TROPPI GIRI':'POCHI GIRI'):'';
+  if(gridMessage!==msg){gridMessage=msg;signal.innerHTML=msg?'<span class="goFlash" style="color:'+(launch===1?'#bdff53':launch<0?'#ff8b57':'#9edbff')+'">'+msg+'</span>':''}
+  return
+ }
+ if(gridMessage!=='count'||!signal.querySelector?.('.treeLights')){
+  gridMessage='count';signal.innerHTML='<div class="treeLights">'+('<i></i>'.repeat(5))+'</div>'+launchDial()
+ }
+ const light=Math.ceil(stageTime),tone=launchAt(gridRPM);
  signal.querySelectorAll?.('.treeLights i').forEach((el,i)=>el.className=i<5-light?'':'redOn');
- $('revNo').textContent=String(round(gridRPM/10)*10);$('revCmd').textContent=tone===1?'TIENI':tone<0?'RILASCIA':'ACCELERA';
- $('revNo').style.color=$('revCmd').style.color=col;$('revPin').style.left=gridRPM/90+'%'
+ $('revNo').textContent=String(gridRPM);$('revNo').setAttribute('fill',tone===1?'#bdff53':tone<0?'#ff8768':'#a3d8ff');
+ $('launchNeedle').setAttribute('transform','rotate('+(135.9+268.2*gridRPM/9000)+' 150 150)')
 }
 function rpmFor(speed,gas){
  const km=abs(speed)*3.6,g=min(5,floor(km/30));
@@ -1715,8 +1724,22 @@ function rpmFor(speed,gas){
 function powerAudio(ctx){
  const master=ctx.createGain(),motor=ctx.createGain(),filter=ctx.createBiquadFilter(),voices=[],bands=[];
  master.gain.value=0;master.connect(ctx.destination);
- filter.type='lowpass';filter.Q.value=1.2;motor.connect(filter).connect(master);
- for(const [ratio,amp,type] of [[1,.20,'triangle'],[2,.13,'sawtooth'],[4.012,.045,'triangle'],[.5,.15,'sine'],[6.04,.025,'sawtooth']]){
+
+ filter.type='lowpass';filter.Q.value=.42;motor.connect(filter).connect(master);
+ // Four uneven exhaust pulses over two crank rotations. Keep low orders prominent.
+ const real=new Float32Array(33),imag=new Float32Array(33);
+ for(let k=1;k<33;k++){
+  const rolloff=1/(1+(k/6)**2);
+  [1,.68,.94,.74].forEach((strength,i)=>{
+   const phase=2*PI*k*[0,.238,.505,.755][i];
+   real[k]+=strength*cos(phase)*rolloff;
+   imag[k]+=strength*sin(phase)*rolloff
+  })
+ }
+ const pulse=ctx.createOscillator(),exhaust=ctx.createGain();
+ pulse.setPeriodicWave(ctx.createPeriodicWave(real,imag));exhaust.gain.value=.32;
+ pulse.connect(exhaust).connect(motor);pulse.start();
+ for(const [ratio,amp,type] of [[1,.27,'triangle'],[.5,.105,'sine']]){
   const o=ctx.createOscillator(),m=ctx.createGain();o.type=type;m.gain.value=amp;o.connect(m).connect(motor);o.start();voices.push([o,ratio])
  }
  const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buf.getChannelData(0);
@@ -1725,13 +1748,20 @@ function powerAudio(ctx){
  for(let q of [7,15,.8,.65]){
   let f=ctx.createBiquadFilter(),g=ctx.createGain();f.type='bandpass';f.Q.value=q;g.gain.value=0;noise.connect(f).connect(g).connect(master);bands.push([f,g])
  }
+
+ const intake=ctx.createBiquadFilter(),breath=ctx.createGain(),mod=ctx.createGain();
+ intake.type='bandpass';intake.Q.value=.86;breath.gain.value=0;mod.gain.value=.24;
+ noise.connect(intake).connect(breath).connect(motor);pulse.connect(mod).connect(breath.gain);
  noise.start();gain=master;
  return function(rpm,speed,gas,slip,active){
   const at=ctx.currentTime,wet=!!(raceClimate&2);
   function set(k,x,d=.045){k.setTargetAtTime(x,at,d)}
   set(master.gain,sound&&active?.68:0,.018);
-  set(filter.frequency,240+rpm*(gas?.35:.185));set(motor.gain,(gas?.96:.57)*(rpm>8350?.7:1));
-  for(let [o,r] of voices)set(o.frequency,rpm/60*r,.032);
+  const revs=rpm*(1+(.004+.008*max(0,1-rpm/2600))*(sin(at*37)+.6*sin(at*59)));
+  set(filter.frequency,211+rpm*(gas?.064:.045));set(motor.gain,(gas?.94:.54)*(rpm>8350?.76:1));
+  set(intake.frequency,132+rpm*.047);set(breath.gain,gas?.36:.145);
+  set(pulse.frequency,revs/120,.034);
+  for(let [o,r] of voices)set(o.frequency,revs/60*r,.034);
   const a=abs(speed),tone=970+slip*390+sin(at*31)*55,level=slip*(wet?.65:1);
   [[tone,level*.78],[tone*1.72,level*.42],[220+a*12,min(.19,a*.004)],[3400,wet?.044+a*.004:0]].forEach(([f,g],i)=>{
    set(bands[i][0].frequency,f);set(bands[i][1].gain,g)
@@ -1952,7 +1982,7 @@ function frame(t){
   while(carry+1e-10>=STEP){carry=max(0,carry-STEP);move(STEP);if(state==='end')break}
  }else carry=0;
  if(state==='review'){updateFilm(delta);render(film.t*1000)}
- else if(state!=='paused'&&atlas.hidden&&world){render(t);if(state!=='menu'&&t-lastHUD>=48){hud();lastHUD=t}}
+ else if(state!=='paused'&&atlas.hidden&&world){render(t);if(state!=='menu'&&t-lastHUD>=(state==="count"?16:48)){hud();lastHUD=t}}
  requestAnimationFrame(frame)
 }
 onkeydown=e=>{
