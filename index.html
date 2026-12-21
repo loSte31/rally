@@ -229,7 +229,7 @@ body:not(.mobile) #pacenotes{left:44%}
 <h2 id="bootTitle">Avvio del gioco</h2>
 <p id="bootInfo">Attiva JavaScript e WebGL per giocare.</p><div id="bootGuide">Se il caricamento si interrompe, riapri la pagina in Safari, Chrome, Edge o Firefox.</div></article></section>
 <canvas id="view"></canvas>
-<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v19.3</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
+<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v19.4</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
  <header><span id="pinCount">0 / 7</span><button id="undoPin">↶ Elimina ultimo punto</button><button id="clearPins">Azzera</button><button id="leaveMap">Espandi</button></header>
  <div id="geoArea">
   <div id="geoTiles"></div><div id="geoLines"></div>
@@ -1442,7 +1442,7 @@ function interior(canvas,w,h,ang,ex,ey,ez){
   rect(bx,by+r*.3,r,r*.44,'#99c5d484',r*.21)
  }
  const rpm=activeRPM(),km=round(abs(v)*3.6),a=turbo?dial(boost*8.1):dial(rpm/1000);
- const gear=v<-.1?'R':min(6,1+floor(km/(turbo?36:30)));
+ const gear=v<-.1?'R':turbo&&!legacyTurbo?compressor.gear+1:min(6,1+floor(km/(turbo?36:30)));
  label(String(km).padStart(3,'0'),X-84,702,53,'#b3fff5');
  label(gear,X+116,702,52,'#d7ffec',900);
  for(let i=0;i<rpm/300;i++)rect(X-138+i*9.3,739,7,14,i<18?'#68eaaa':i<24?'#ffd548':'#fc3924');
@@ -1808,11 +1808,116 @@ function build(){
  sceneSummary=sceneSummary.replace(/\d+ edifici/,shownHouses+' edifici');
  world=upload()
 }
+// Monviso II. Shaft inertia and charge pressure are independent, sampled at 120 Hz.
+let legacyTurbo=false;
+const freshCompressor=()=>({shaft:0,open:false,gear:0,cut:0,age:0,level:0,vent:0});
+let compressor=freshCompressor();
+function flutterPattern(strength){
+ const beats=[];
+ if(strength<.17)return beats;
+ let start=0;
+ for(let i=0;i<2+round(6*strength);i++){
+  const gap=.099-.041*strength+i*.009;
+  beats.push({start,gap,amp:strength*Math.pow(.817,i)});
+  start+=gap
+ }
+ return beats
+}
+function chargeStep(dt,gas,brake,drift){
+ const c=compressor,opening=!!(gas&&!brake&&!drift&&v>=0);
+ let gear=min(5,floor(abs(v)*.1));
+ if(gear<c.gear&&abs(v)>c.gear*10-1.6)gear=c.gear;
+ const rpm=rpmFor(v,opening,gear);
+ const q=n=>round(clamp(n,0,1)*1e8)/1e8;
+ // Keep shaft speed on an upshift, but cut exhaust energy during the torque interruption.
+ if(gear>c.gear&&opening&&c.open)c.cut=10;
+ c.gear=gear;
+ if(!opening)c.cut=0;
+ const cut=c.cut>0;
+ if(cut)c.cut--;
+ if(c.open&&!opening){
+  c.age=0;c.level=boost>=.17?boost:0;c.beats=flutterPattern(c.level);c.vent=0
+ }
+ c.open=opening;
+ if(opening){
+  c.level=c.vent=0;c.age=0;
+  const x=clamp((rpm-4900)/1150,0,1),flow=x*x*(3-2*x);
+  const energy=cut?.26:.15+.31*clamp(rpm/5100,0,1)+.54*flow;
+  c.shaft=q(c.shaft+(energy-c.shaft)*dt/(energy>c.shaft?.245:.47));
+  const compressed=clamp((c.shaft-.42)/.55,0,1);
+  const target=cut?boost*.55:compressed*(.18+.82*flow);
+  boost=q(boost+(target-boost)*dt/(target>boost?.103:.16));
+  return (cut?.41:1)*(1+.035*clamp(rpm/5100,0,1)+.615*boost)
+ }
+ // Each short reverse-flow pulse unloads the charge pipe and brakes the shaft.
+ c.vent=0;
+ if(c.level){
+  let b=c.beats.find(x=>c.age>=x.start&&c.age<x.start+x.gap);
+  if(b){
+   const f=(c.age-b.start)/b.gap;
+   c.vent=f<.5?b.amp*sin(2*PI*f)**2:0;
+   c.age=round((c.age+dt)*120)/120
+  }else c.level=0
+ }
+ c.shaft=q(c.shaft*(1-dt*(1.15+5.9*c.vent)));
+ const target=c.level?c.shaft*c.shaft*.66:0;
+ boost=q(boost+dt*((target-boost)*7.5-16*c.vent*boost));
+ return 1
+}
+
+// Generate a short filtered air burst train at audio rate, independent of display FPS.
+function flutterBuffer(ctx,level){
+ const beats=flutterPattern(level),last=beats.at(-1),sr=ctx.sampleRate;
+ const buf=ctx.createBuffer(1,Math.ceil((last.start+last.gap)*sr),sr),a=buf.getChannelData(0);
+ let seed=12345;
+ for(let i=0;i<beats.length;i++){
+  const {start,gap,amp}=beats[i],len=gap*.86;
+  let low=0,lo=0,band=0,phase=0;
+  const count=floor(sr*len),base=round(start*sr);
+  for(let j=0;j<count;j++){
+   const x=j/count,t=j/sr;
+   seed=seed*16807%2147483647;
+   const white=seed/1073741824-1;
+   const hz=(525+720*amp)*(1.36-.61*x);
+   const f=2*sin(PI*hz/sr);
+   low+=f*band;band+=f*(white-low-.4*band);
+   lo+=(white-lo)*min(1,9400/sr);
+   phase+=2*PI*(hz*.74)/sr;
+   const env=min(1,t/.003)*Math.exp(-3.65*x)*(1-x*x);
+   a[base+j]=Math.tanh((band*1.35+lo*.83+sin(phase)*.31+sin(phase*.5)*.24)*1.32)*env*amp
+  }
+ }
+ return buf
+}
+function surgeVoice(ctx,master){
+ let current=null;
+ function stop(){
+  if(!current)return;
+  const t=ctx.currentTime;
+  current.vol.gain.setTargetAtTime(0,t,.004);
+  current.src.stop(t+.024);current=null
+ }
+ function play(enabled,level,age,rate){
+  if(!enabled||level<.17){stop();return}
+  const t=ctx.currentTime;
+  if(current&&current.level===level&&current.rate===rate&&Math.abs((t-current.at)*rate+current.offset-age)<.095)return;
+  stop();
+  const buf=flutterBuffer(ctx,level);
+  if(age>=buf.duration)return;
+  const src=ctx.createBufferSource(),vol=ctx.createGain();
+  src.buffer=buf;src.playbackRate.value=rate;vol.gain.value=.81;
+  src.connect(vol).connect(master);src.start(t,age);
+  current={src,vol,at:t,level,offset:age,rate}
+ }
+ play.stop=stop;
+ return play
+}
+let surgeSound=null;
 let turbo=false,preference=false,boost=0;
 const modelName=()=>turbo?'Monviso Turbo':'Cimone';
 function racePacket(){
  const road=packRoad(sharedTrack);
- return turbo?{car:'monviso-1',...road}:road
+ return turbo?{car:legacyTurbo?'monviso-1':'monviso-2',...road}:road
 }
 function pickModel(blue){
  if(state!=='menu'||challenge)return;
@@ -1823,7 +1928,7 @@ function syncGarage(){
   const el=$('mount'+i);el.disabled=!!challenge;el.setAttribute('aria-pressed',String(i===+turbo))
  }
  $('mapCar').value=String(+turbo);$('mapCar').disabled=!!challenge;
- $('garageNote').textContent=challenge?'Auto bloccata · Fantasma '+(turbo?'giallo':'blu'):turbo?'Il turbo entra a 5.150 giri. Più coppia, meno tenuta.':'Risposta immediata e maggiore aderenza in curva.'
+ $('garageNote').textContent=challenge?(legacyTurbo?'Monviso 19.3 · Auto bloccata · Fantasma ':'Auto bloccata · Fantasma ')+(turbo?'giallo':'blu'):turbo?'Oltre 5.000 giri sale la pressione. Rilascia il gas a turbo carico per sentire il flutter.':'Risposta immediata e maggiore aderenza in curva.'
 }
 $('garage').innerHTML=[0,1].map(i=>{
  const paint=i?'#367aff':'#fa5132',rim=i?'#ffc04c':'#d5e0dc';
@@ -1835,7 +1940,7 @@ let climate=0,baseKey='',raceClimate=0;
 function condition(c){return (c&1?'Notte':'Giorno')+' · '+(c&2?'Pioggia':c&1?'Sereno':'Sole')}
 function chooseWeather(n){
  const locked=!!challenge;
- if(locked)turbo=challenge.turbo;
+ if(locked)turbo=challenge.turbo;legacyTurbo=locked&&!!challenge.legacyTurbo;
  syncGarage();
  n=locked?challenge.weather:n;
  climate=n;
@@ -1849,7 +1954,7 @@ function chooseWeather(n){
  $('conditions').textContent=locked?'Sfida · '+condition(n)+' · Condizioni bloccate':n&2?'Bagnato · Meno tenuta e frenata più lunga':n&1?'Fari automatici':'Asfalto asciutto';
  $('mapConditions').textContent=locked?'Condizioni bloccate':'';
  if(baseKey){
-  key=(turbo?'monviso1|':'v19|')+baseKey+(n?'|meteo'+n:'')+(n&2?'|grip15':'');
+  key=(turbo?(legacyTurbo?'monviso1|':'monviso2|'):'v19|')+baseKey+(n?'|meteo'+n:'')+(n&2?'|grip15':'');
   record=transientRecords.get(key)||0;try{record=record||+localStorage.getItem(key)||0}catch{}
  }
 }
@@ -1919,9 +2024,9 @@ function startPanel(){
  $('revNo').textContent=String(gridRPM);$('revNo').setAttribute('fill',tone===1?'#bdff53':tone<0?'#ff8768':'#a3d8ff');
  $('launchNeedle').setAttribute('transform','rotate('+(135.9+268.2*gridRPM/9000)+' 150 150)')
 }
-function rpmFor(speed,gas){
+function rpmFor(speed,gas,ratio=compressor.gear){
  if(turbo){
-  const k=abs(speed)*3.6,g=min(5,floor(k/36));
+  const k=abs(speed)*3.6,g=legacyTurbo?min(5,floor(k/36)):ratio;
   return clamp((g===5?5400:g===4?5150:g===3?4850:g?4490:1100)+(k-36*g)*(g>=4?68:g?84:174)+(gas?520:0),1100,8500)
  }
  const km=abs(speed)*3.6,g=min(5,floor(km/(turbo?36:30)));
@@ -1962,18 +2067,17 @@ function powerAudio(ctx){
  const whine=ctx.createOscillator(),wg=ctx.createGain(),valve=ctx.createBiquadFilter(),vg=ctx.createGain();
  whine.frequency.value=490;wg.gain.value=vg.gain.value=0;whine.connect(wg).connect(master);whine.start();
  valve.type='bandpass';valve.Q.value=1.6;noise.connect(valve).connect(vg).connect(master);
- let prevGas=false,lastPressure=0,blow=0;
- return function(rpm,speed,gas,slip,active,pressure=boost){
+ surgeSound=surgeVoice(ctx,master);
+ return function(rpm,speed,gas,slip,active,pressure=boost,shaft=compressor.shaft,intensity=compressor.level,age=compressor.age,rate=1){
   const at=ctx.currentTime,wet=!!(raceClimate&2);
   function set(k,x,d=.045){k.setTargetAtTime(x,at,d)}
   set(master.gain,sound&&active?.68:0,.018);
   const revs=rpm*(1+(.004+.008*max(0,1-rpm/2600))*(sin(at*37)+.6*sin(at*59)));
   const psi=turbo?pressure:0;
-  if(turbo&&active&&prevGas&&!gas&&lastPressure>.2)blow=lastPressure;
-  if(!active||!turbo)blow=0;
-  set(whine.frequency,480+psi*1180,.09);set(wg.gain,psi*.043,.062);
-  set(valve.frequency,900+psi*1750+blow*750);
-  set(vg.gain,psi*.105+blow*.65,.024);blow*=.65;prevGas=gas;lastPressure=psi;
+  const rotor=turbo&&!legacyTurbo?shaft:psi;
+  surgeSound(active&&sound&&turbo&&!legacyTurbo,intensity,age,rate);
+  set(whine.frequency,425+rotor*1210,.04);set(wg.gain,rotor*rotor*(gas?.042:.016),.035);
+  set(valve.frequency,805+psi*1590);set(vg.gain,psi*(gas?.112:.048),.018);
   set(exhaust.gain,turbo?.49:.32);
   set(filter.frequency,turbo?290+rpm*.074+psi*185:211+rpm*(gas?.064:.045));set(motor.gain,(gas?.94:.54)*(rpm>8350?.76:1));
   set(intake.frequency,132+rpm*.047);set(breath.gain,gas?.36:.145);
@@ -2045,7 +2149,7 @@ function projectCar(){
 }
 
 function reset(){
- [px,pz]=at(progress);yaw=cam=heading=dir(progress);boost=0;v=steer=off=0;centerEye()
+ [px,pz]=at(progress);yaw=cam=heading=dir(progress);boost=0;compressor=freshCompressor();v=steer=off=0;centerEye()
 }
 function showMenu(){
  const returning=state!=='menu';
@@ -2054,7 +2158,7 @@ function showMenu(){
  progress=0;reset();silence();
  if(returning){film=null;if(!challenge)showAtlas()}
 }
-function silence(){if(gain){gain.gain.cancelScheduledValues(audio.currentTime);gain.gain.value=0}window.speechSynthesis?.cancel()}
+function silence(){surgeSound?.stop();if(gain){gain.gain.cancelScheduledValues(audio.currentTime);gain.gain.value=0}window.speechSynthesis?.cancel()}
 function load(raw,name,offline=false,route=null,deferWorld=false){
  sharedTrack=trackPacket(raw,offline,route);
  prepare(raw,offline,route?.limit);configureTerrain(route,offline);minRoad=min(...heights)-baseAltitude;if(!deferWorld)build();trackName=name;baseKey=source+'.stage.'+trackName+':'+stageDistance+':'+path.filter((_,i)=>i%50===0).map(p=>p.map(round)).join('.');
@@ -2096,7 +2200,10 @@ function drive(dt){
  steer+=(target-steer)*min(1,dt*9);
  let wet=(raceClimate&2)!==0;
  let accel=(gas?10.3:brake?(v>0?-19:-6):0)*(wet?(brake?.64:.80):1);
- if(turbo){
+ if(turbo&&!legacyTurbo){
+  const force=chargeStep(dt,gas,brake,drift);
+  if(gas)accel*=force
+ }else if(turbo){
   // Pressure is integrated on fixed physics ticks, including during ghost simulation.
   const rpm=rpmFor(v,gas),load=gas&&v>=0&&!brake&&!drift;
   const target=load?clamp((rpm-5150)/950,0,1):0;
@@ -2109,7 +2216,7 @@ function drive(dt){
  v=Math.sign(v)*max(0,abs(v)-dt*(1.1+.0046*v*v+(drift?9:0)+(off>4.45?abs(v)*1.25:0)));
  v=clamp(v,-9,turbo?61:48);
  yaw+=(wet?1-.27*clamp(abs(v)/23,0,1):1)*steer*clamp(v/6,-1,1)*dt*(2.25/(1+abs(v)*.043))*(drift?1.55:1);
- heading+=wrap(yaw-heading)*min(1,dt*(turbo?.82-.15*boost:1)*(wet?(drift?1.64:4.55):(drift?2.7:9)));
+ heading+=wrap(yaw-heading)*min(1,dt*(turbo?.82-.15*boost*(legacyTurbo||compressor.open?1:0):1)*(wet?(drift?1.64:4.55):(drift?2.7:9)));
  cam+=wrap(yaw-cam)*min(1,dt*6.8);
  // Round the integrated pose to keep replay independent of sub-ULP trig differences.
  px=round((px+sin(heading)*v*dt)*1e8)/1e8;pz=round((pz+cos(heading)*v*dt)*1e8)/1e8;
@@ -2131,7 +2238,7 @@ function miniRoute(){
 }
 function hud(){
  showGap();
- let km=round(abs(v)*3.6),gear=v<-.1?'R':min(6,1+floor(km/(turbo?36:30)));
+ let km=round(abs(v)*3.6),gear=v<-.1?'R':turbo&&!legacyTurbo?compressor.gear+1:min(6,1+floor(km/(turbo?36:30)));
  $('speed').hidden=view===3; $('speed').innerHTML='<small class="lime">MARCIA &nbsp; '+gear+'</small><strong>'+String(km).padStart(3,'0')+'</strong> km/h';
  $('watch').innerHTML='<small class="lime">PS 01 &nbsp; / &nbsp; '+Math.ceil(max(0,stageDistance*(1-roadS/N)))+' M</small>'+fmt(elapsed);
  if(source&&source!=='Allenamento'){
@@ -2863,7 +2970,7 @@ async function unpackCode(s){
  if(p.physics!==19)failTransfer('Questa sfida richiede una nuova registrazione con la partenza a semaforo.');unpackGrid(p.pre);
  p.originalStage=p.stage;
  if('car' in p.stage){
-  check(p.stage.car==='monviso-1');p.turbo=true;p.stage={...p.stage};delete p.stage.car
+  check(['monviso-1','monviso-2'].includes(p.stage.car));p.legacyTurbo=p.stage.car==='monviso-1';p.turbo=true;p.stage={...p.stage};delete p.stage.car
  }else p.turbo=false;
  p.stage=expandRoad(p.stage);
  return {p,log:decodeLog(p.l??p.log,p.ticks,p.m),stage:trackData(p.stage)}
@@ -2874,13 +2981,13 @@ function replay(p,log,personal=false){
  let maxS=0,idx=0;
  function mark(){
   const frame={t:elapsed,x:px,z:pz,a:yaw,s:roadS};
-  Object.assign(frame,{boost,spin:spinDistance,skid,off,rpm:activeRPM(),gas:!!(keys.KeyW||keys.ArrowUp)});frame.speed=v;frame.braking=!!(keys.KeyS||keys.ArrowDown||keys.Space);
+  Object.assign(frame,{boost,shaft:compressor.shaft,level:compressor.level,age:compressor.age,spin:spinDistance,skid,off,rpm:activeRPM(),gas:!!(keys.KeyW||keys.ArrowUp)});frame.speed=v;frame.braking=!!(keys.KeyS||keys.ArrowDown||keys.Space);
   poses.push(frame);
  }
- let savedTurbo=turbo,savedBoost=boost,savedKeys=keys,savedWeather=raceClimate,old=[launch,spinDistance,skid,gridRPM];
+ let savedLegacy=legacyTurbo,savedCompressor=compressor,savedTurbo=turbo,savedBoost=boost,savedKeys=keys,savedWeather=raceClimate,old=[launch,spinDistance,skid,gridRPM];
  launch=unpackGrid(p.pre||[]);gridRPM=gridEnd(p.pre||[]);spinDistance=skid=0;raceClimate=p.w||0;
  try{
-  turbo=personal?savedTurbo:p.turbo;replaying=true;completed=false;keys={};tick=elapsed=penalty=progress=0;reset();mark();
+  legacyTurbo=personal?savedLegacy:!!p.legacyTurbo;turbo=personal?savedTurbo:p.turbo;replaying=true;completed=false;keys={};tick=elapsed=penalty=progress=0;reset();mark();
   while(tick<p.ticks){
    while(idx<log.length&&log[idx][0]===tick){
     let k=log[idx++][1];
@@ -2900,9 +3007,9 @@ function replay(p,log,personal=false){
   let time=p.ticks/HZ+p.penalty;
   if(crossings.at(-1).s===N)crossings.pop();
   crossings.push({s:N,t:time});
-  return {poses,crossings,time,id:p.id,weather:raceClimate,launch,turbo}
+  return {poses,crossings,time,id:p.id,weather:raceClimate,launch,turbo,legacyTurbo}
  }finally{
-  [launch,spinDistance,skid,gridRPM]=old;replaying=false;raceClimate=savedWeather;turbo=savedTurbo;keys=savedKeys;progress=elapsed=penalty=tick=0;completed=false;reset();boost=savedBoost
+  [launch,spinDistance,skid,gridRPM]=old;replaying=false;raceClimate=savedWeather;turbo=savedTurbo;keys=savedKeys;progress=elapsed=penalty=tick=0;completed=false;reset();boost=savedBoost;compressor=savedCompressor;legacyTurbo=savedLegacy
  }
 }
 function interval(list,key,value){
@@ -3252,7 +3359,7 @@ function filmPose(t,data=film.data){
  const [a,b,u]=interval(data.poses,'t',t);
  if(b.t-a.t>1&&t<b.t)return {...a,speed:0,braking:true,waiting:true};
  return {x:a.x+(b.x-a.x)*u,z:a.z+(b.z-a.z)*u,s:a.s+(b.s-a.s)*u,
-  a:a.a+wrap(b.a-a.a)*u,spin:a.spin+(b.spin-a.spin)*u,skid:a.skid,boost:a.boost+(b.boost-a.boost)*u,rpm:a.rpm,gas:a.gas,speed:a.speed+(b.speed-a.speed)*u,braking:u<1?a.braking:b.braking}
+  a:a.a+wrap(b.a-a.a)*u,spin:a.spin+(b.spin-a.spin)*u,skid:a.skid,shaft:a.shaft,level:a.level,age:a.age+(t-a.t),boost:a.boost+(b.boost-a.boost)*u,rpm:a.rpm,gas:a.gas,speed:a.speed+(b.speed-a.speed)*u,braking:u<1?a.braking:b.braking}
 }
 function sampleFilm(){
  film.pose=filmPose(film.t);
@@ -3337,7 +3444,7 @@ function updateFilm(dt){
   if(film.t>=filmDuration())film.paused=true
  }
  const subject=filmTarget();
- engine?.(subject.rpm||rpmFor(subject.speed,subject.gas),subject.speed,subject.gas,subject.skid||0,!film.paused&&!subject.waiting&&!subject.finished,subject.boost||0);
+ engine?.(subject.rpm||rpmFor(subject.speed,subject.gas),subject.speed,subject.gas,subject.skid||0,!film.paused&&!subject.waiting&&!subject.finished,subject.boost||0,subject.shaft||0,subject.level||0,subject.age||0,film.rate);
  filmLabels()
 }
 function reviewKey(e){
