@@ -281,7 +281,7 @@ body:not(.mobile) #pacenotes{left:44%}
 <h2 id="bootTitle">Avvio del gioco</h2>
 <p id="bootInfo">Attiva JavaScript e WebGL per giocare.</p><div id="bootGuide">Se il caricamento si interrompe, riapri la pagina in Safari, Chrome, Edge o Firefox.</div></article></section>
 <canvas id="view"></canvas>
-<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v24.1</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
+<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v24.2</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
  <header><span id="pinCount">0 / 7</span><button id="undoPin">↶ Elimina ultimo punto</button><button id="clearPins">Azzera</button><button id="leaveMap">Espandi</button></header>
  <div id="geoArea">
   <div id="geoTiles"></div><div id="geoLines"></div>
@@ -2939,16 +2939,16 @@ function startPanel(){
 // Speed in m/s. Tractive force per kg is grip-limited at launch, power-limited up top.
 // SI units. Torque curves at full charge, gear ratios and effective rolling radii.
 const fleet=[
- {mass:820,front:.62,split:1,base:2.33,track:1.41,cg:.46,rad:.276,ratios:[2.75,2.03,1.56,1.23,1],final:4.00,red:7500,up:7000,early:6600,block:.45,delay:.15,first:47,cv:156,nm:165,peak:5200,power:7000,bar:0,lag:0,down:15,drag:.00077,eff:.90,mu:1.24,wet:.79,abs:.85,res:.90,tc:.10,rainTC:.15,beta:20,restore:.05,gasRate:12,steerRate:11,damp:9,brake:11.20,wetBrake:8.69,clutch:4.69,rev:3500},
- {mass:1230,front:.56,split:.5,base:2.535,track:1.54,cg:.49,rad:.319,ratios:[3,2.25,1.8,1.47,1.21,1],final:3.26,red:7000,up:6000,early:5700,block:.4,delay:.2,first:41,cv:300,nm:589,peak:4000,power:5500,bar:2,lag:.15,down:95,drag:.000596,eff:.91,mu:1.34,wet:.865,abs:.95,res:.85,tc:.05,rainTC:.12,beta:25,restore:.1,gasRate:10,steerRate:10,damp:7,brake:12.24,wetBrake:9.6,clutch:8.86,rev:3000},
- {mass:880,front:.428,split:0,base:2.18,track:1.49,cg:.43,rad:.303,ratios:[3.14,2.24,1.76,1.42,1.15],final:3.34,red:8300,up:7800,early:7200,block:.30,delay:.35,first:35,cv:280,nm:284,peak:6000,power:7800,bar:0,lag:0,down:35,drag:.000705,eff:.9,mu:1.29,wet:.75,abs:.8,res:.80,tc:.22,rainTC:.35,beta:40,restore:.25,gasRate:14,steerRate:14,damp:14,brake:11.38,wetBrake:8.18,clutch:7.0,rev:4400},
- {mass:1090,front:.56,split:.45,base:2.224,track:1.58,cg:.5,rad:.301,ratios:[3.11,2.27,1.71,1.32,1.04,.89],final:4.01,red:8500,up:8000,early:7300,block:.35,delay:.3,first:45,cv:550,nm:590,peak:5500,power:8000,bar:2.5,lag:.65,down:280,drag:.000891,eff:.9,mu:1.36,wet:.705,abs:.75,res:.75,tc:.2,rainTC:.30,beta:38,restore:.2,gasRate:9,steerRate:11,damp:12,brake:10.35,wetBrake:7.14,clutch:12.35,rev:4900}
+ {mass:820,front:.62,split:1,base:2.33,track:1.41,cg:.46,rad:.276,ratios:[2.75,2.03,1.56,1.23,1],final:4.00,red:7500,up:7000,early:6600,block:.45,delay:.15,first:47,cv:156,nm:165,peak:5200,power:7000,bar:0,lag:0,down:30,drag:.00077,eff:.90,mu:2.48,wet:.79,abs:.85,res:.90,tc:.10,rainTC:.15,beta:20,restore:.05,gasRate:12,steerRate:11,damp:9,brake:11.20,wetBrake:8.69,clutch:4.69,rev:3500},
+ {mass:1230,front:.56,split:.5,base:2.535,track:1.54,cg:.49,rad:.319,ratios:[3,2.25,1.8,1.47,1.21,1],final:3.26,red:7000,up:6000,early:5700,block:.4,delay:.2,first:41,cv:300,nm:589,peak:4000,power:5500,bar:2,lag:.15,down:190,drag:.000596,eff:.91,mu:2.68,wet:.865,abs:.95,res:.85,tc:.05,rainTC:.12,beta:25,restore:.1,gasRate:10,steerRate:10,damp:7,brake:12.24,wetBrake:9.6,clutch:8.86,rev:3000},
+ {mass:880,front:.428,split:0,base:2.18,track:1.49,cg:.43,rad:.303,ratios:[3.14,2.24,1.76,1.42,1.15],final:3.34,red:8300,up:7800,early:7200,block:.30,delay:.35,first:35,cv:280,nm:284,peak:6000,power:7800,bar:0,lag:0,down:70,drag:.000705,eff:.9,mu:2.58,wet:.75,abs:.8,res:.80,tc:.22,rainTC:.35,beta:40,restore:.25,gasRate:14,steerRate:14,damp:14,brake:11.38,wetBrake:8.18,clutch:7.0,rev:4400},
+ {mass:1090,front:.56,split:.45,base:2.224,track:1.58,cg:.5,rad:.301,ratios:[3.11,2.27,1.71,1.32,1.04,.89],final:4.01,red:8500,up:8000,early:7300,block:.35,delay:.3,first:45,cv:550,nm:590,peak:5500,power:8000,bar:2.5,lag:.65,down:560,drag:.000891,eff:.9,mu:2.72,wet:.705,abs:.75,res:.75,tc:.2,rainTC:.30,beta:38,restore:.2,gasRate:9,steerRate:11,damp:12,brake:10.35,wetBrake:7.14,clutch:12.35,rev:4900}
 ];
 const G=9.81;
 let dyn;
 function chassisReset(){
  const y=driveHeight(roadS,px,pz),pitch=pitchTarget(roadS,yaw);
- dyn={gas:0,brake:0,hand:0,rate:0,ax:0,ay:0,pitch,roll:0,heave:0,damper:0,y,vy:0,air:false,landing:0,load:1,spin:0,rpm:1100,shift:0,release:1,torque:1,grip:1,front:0,back:0,prevX:px,prevZ:pz,prevY:y,prevA:yaw,prevS:roadS,prevCam:cam,prevEye:eyeYaw}
+ dyn={gas:0,brake:0,hand:0,rate:0,ax:0,ay:0,pitch,roll:0,heave:0,damper:0,y,vy:0,air:false,landing:0,load:1,spin:0,rpm:1100,shift:0,release:1,torque:1,grip:2,front:0,back:0,prevX:px,prevZ:pz,prevY:y,prevA:yaw,prevS:roadS,prevCam:cam,prevEye:eyeYaw}
 }
 function gearNumber(){return v<-.1?'R':compressor.gear+1}
 function rpmFor(speed,gas,ratio=compressor.gear){
@@ -3023,7 +3023,7 @@ function drive(dt){
  const normal=G*cos(slope)+aero+clamp(curvature,-.15,.15)*speed*speed;
  if(!d.air&&normal<-.25&&speed>7){d.air=true;d.vy=v*sin(slope)}
  d.landing*=Math.exp(-dt*12);
- const total=d.air?0:clamp(normal/G+d.landing*.7,.04,2.15);
+ const total=d.air?0:clamp(normal/G+d.landing*.7,.04,2.15+aero/G);
  d.load+=(total-d.load)*min(1,dt*32);
  const load=d.air?0:d.load;
  const driveForce=drivetrain(c,d,speed,wet,grade0,dt);
@@ -3069,6 +3069,16 @@ function drive(dt){
  const assist=clamp((abs(beta)-c.beta*.010)/.29,0,1)*(1-d.hand*.87);
  const inertia=c.base*c.base*(groupB?.27:v6?.225:.265);
  d.rate+=dt*(moment/inertia-free*(d.rate*(.55+assist*2.6)-wrap(heading-yaw)*assist*(wet&&turbo&&!groupB?9:5)));
+ // Brake stability: damp excess yaw and sideslip without steering towards the road.
+ if(braking>0&&v>3&&!d.air&&d.hand<.15){
+  const gain=d.brake*clamp((v-3)/6,0,1)*clamp(load,0,1)*(1-d.hand/.15);
+  const maxRate=G*d.grip*load/speed;
+  const target=clamp(v*Math.tan(lock)/c.base,-maxRate,maxRate);
+  const excess=d.rate-clamp(d.rate,min(0,target),max(0,target));
+  const slipError=beta-clamp(beta,-.045,.045);
+  const correction=clamp(38*slipError-12*excess,-14,14);
+  d.rate+=dt*gain*correction
+ }
  d.rate=clamp(d.rate,-3.5,3.5);
  if(!d.air&&speed<2.8)d.rate*=Math.exp(-dt*12);
  yaw+=d.rate*dt;
