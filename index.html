@@ -276,12 +276,40 @@ body:not(.mobile) #pacenotes{left:44%}
 #menu:not(.duel) #garage button svg{grid-row:1/3;height:32px;margin:0 auto}
 #menu:not(.duel) #garage button small{grid-column:2}
 #menu:not(.duel) #garage button:after{top:0;left:2px;right:auto;font-size:10px}
+#dailyButton{background:#1b3240;color:#e4ff91;border:1px solid #80994c;display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;width:100%;padding:12px 15px}
+#dailyButton small,#dayPanel small,#dayPanel label{font:700 12px monospace;letter-spacing:1px;color:#cefa65}
+#menu.duel #dailyButton{display:none}
+#dayPanel{box-sizing:border-box;width:min(820px,96vw);max-height:94vh;max-height:94dvh;padding:clamp(12px,2.4vw,25px);background:#0b1824;color:#f6f9ef;border:1px solid #466478;border-radius:12px;overflow:auto;overscroll-behavior:contain}
+#dayPanel::backdrop{background:#030912dc}
+#dayPanel header,#dayPanel nav,#dayPanel .dayLine,#dayChamp button{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#dayPanel h2{margin:4px 0 8px;font-size:clamp(23px,4vw,38px);font-style:italic;letter-spacing:-1px}
+#dayPanel h3{margin:0 0 7px;font-size:17px}
+#dayPanel button{padding:10px;font-size:15px;line-height:1.15;touch-action:manipulation}
+#dayPanel #dayClose,#dayPanel #dayRefresh{font-size:22px;min-width:42px}
+#dayPanel nav{margin:7px 0 16px}
+#dayPanel nav button:not(:last-child){flex:1}
+#dayPanel [aria-pressed=true]{color:#dbff78;box-shadow:inset 0 0 0 1px #d5ff51;background:#273c33}
+#dayGrid{display:grid;grid-template-columns:1fr 1.15fr;gap:22px}
+#dayCars{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+#dayCars button{text-align:left;border-left:4px solid var(--car)}
+#dayCars small{display:block;color:#a6c1d6;font-size:11px;margin-top:5px}
+#dayPanel input,#dayPanel #dayStart{width:100%;box-sizing:border-box;margin-top:4px}
+#dayPanel #dayStart{font-size:18px;padding:13px}
+#dayPanel p,#dayPanel .dayLine{font:14px/1.35 Arial;color:#c4d6e5;margin:7px 0}
+#dayRows{max-height:28vh;overflow:auto;margin-bottom:14px}
+#dayPanel .dayLine{padding:7px 8px;margin:2px 0;background:#122737;font-variant-numeric:tabular-nums}
+#dayPanel .dayLine:first-child{color:#ffdc84}
+#dayPanel .dayLine.mine{border-left:3px solid #d5ff51}
+#dayChamp button{margin:4px 0;width:100%;font-size:13px;text-align:left;background:#193244}
+#dayPanel #dayMsg{color:#ffda8b}
+@media(max-width:610px){#dayGrid{grid-template-columns:1fr}#dayPanel nav button{font-size:13px}}
+@media(max-height:500px){#dayPanel header h2{font-size:21px;margin:0}#dayPanel nav{margin:3px 0 8px}#dayPanel button,#dayPanel #dayStart{padding:7px}#dayPanel p{font-size:12px}#dayCars{margin-bottom:5px}#dayPanel input{padding:6px}}
 </style>
 <section id="launch"><article><small class="lime">/// Appennino · Rally Club</small>
 <h2 id="bootTitle">Avvio del gioco</h2>
 <p id="bootInfo">Attiva JavaScript e WebGL per giocare.</p><div id="bootGuide">Se il caricamento si interrompe, riapri la pagina in Safari, Chrome, Edge o Firefox.</div></article></section>
 <canvas id="view"></canvas>
-<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v24.4</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
+<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v24.5</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
  <header><span id="pinCount">0 / 7</span><button id="undoPin">↶ Elimina ultimo punto</button><button id="clearPins">Azzera</button><button id="leaveMap">Espandi</button></header>
  <div id="geoArea">
   <div id="geoTiles"></div><div id="geoLines"></div>
@@ -290,7 +318,7 @@ body:not(.mobile) #pacenotes{left:44%}
   <div id="attr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> <a id="cartoCredit" href="https://carto.com/attributions" target="_blank" rel="noopener">© CARTO</a></div>
  </div>
  <footer><div id="geoRead"><div id="geoText" role="status"></div><div id="geoGrade"></div></div><button id="geoCalc">Calcola</button><div id="mapWeather" hidden><select id="mapCar" aria-label="Auto"><option value="0">Cimone</option><option value="1">Monviso Turbo</option><option value="2">Marmolada V6</option><option value="3">Gran Sasso</option></select><div class="weatherChoice"><select aria-label="Orario" id="mtod"><option value="0">Giorno</option><option value="1">Notte</option></select><select aria-label="Meteo" id="mskyMode"><option value="0">Sole</option><option value="2">Pioggia</option></select></div><small id="mapConditions"></small></div><button id="geoGo" class="go" hidden>PARTI →</button></footer>
-</section><div id="options"><button id="openChallenge">Carica sfida <span>↗</span></button>
+</section><div id="options"><button id="dailyButton">Gara del giorno <small>3 KM / 4 AUTO</small></button><button id="openChallenge">Carica sfida <span>↗</span></button>
 <div id="rival" hidden><small id="rivalId"></small><div id="rivalTime"></div><details id="ranking" hidden><summary>Classifica · scegli fantasma</summary><p id="rankUntil"></p><div id="rankRows"></div><button id="rankReload">Aggiorna classifica</button></details><button id="exitDuel">Gioca in modalit&agrave; libera</button></div>
 <div id="garage" role="group" aria-label="Scegli auto"></div><div id="garageNote"></div><div id="setup">
 <button id="lucky">Mi sento fortunato <span>3 KM ↗</span></button>
@@ -307,7 +335,7 @@ body:not(.mobile) #pacenotes{left:44%}
 <p>Le strade calcolate restano in questo browser finché c’è spazio. I servizi di cartografia, percorso e terreno ricevono le coordinate necessarie. <a href="./privacy.html" target="_blank" rel="noopener">Informazioni sui dati</a></p></details>
 </div><p id="msg" role="status"></p><div id="info"></div>
 <div class="weatherChoice"><select aria-label="Orario" id="tod"><option value="0">Giorno</option><option value="1">Notte</option></select><select aria-label="Meteo" id="skyMode"><option value="0">Sole</option><option value="2">Pioggia</option></select></div><p id="conditions"></p><button id="previewRoad" hidden style="width:100%;margin-bottom:8px">Anteprima sulla mappa</button><button id="start" class="go">PARTI &nbsp; →</button>
-<p id="mobileHelp">Gioca in orizzontale. Trascina il volante a sinistra o destra e tieni premuti i pedali. In pausa puoi rimettere l’auto in pista (+3 s).</p><p id="desktopHelp">WASD o frecce · Spazio freno a mano · C cambia visuale<br>R rimetti in pista (+3 s) · P pausa · M audio · Esc menu</p>
+<p id="mobileHelp">Gioca in orizzontale. Trascina il volante a sinistra o destra e tieni premuti i pedali. In pausa puoi rimettere l’auto in pista (+5 s).</p><p id="desktopHelp">WASD o frecce · Spazio freno a mano · C cambia visuale<br>R rimetti in pista (+5 s) · P pausa · M audio · Esc menu</p>
 <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Dati © OpenStreetMap contributors · ODbL</a> <a style="font-size:12px;color:#bed1db" href="https://project-osrm.org/" target="_blank" rel="noopener"> / OSRM</a><p style="font-size:11px"><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> / <a href="https://openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> &middot; Quote del terreno &middot; <a href="https://www.mapzen.com/blog/elevation/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> / <a href="https://open-meteo.com/en/docs/elevation-api" target="_blank" rel="noopener">Open-Meteo</a> &middot; <a href="https://doi.org/10.5270/ESA-c5d3d65" target="_blank" rel="noopener">Copernicus DEM GLO-90</a></p>
 </div></main></section>
 <section id="race" hidden><canvas id="cabin" hidden></canvas><div class="box" id="gap" hidden><small>DISTACCO · GHOST</small><span id="gapValue">0,000 s</span></div><div id="bar"></div><div class="box" id="watch"></div><div id="pacenotes"></div><div id="signal"></div><div class="box" id="map"></div><div class="box" id="speed"></div><small id="hint"></small><div id="touchUI">
@@ -358,6 +386,17 @@ body:not(.mobile) #pacenotes{left:44%}
 </section>
 
 
+<dialog id="dayPanel" aria-labelledby="dayTitle">
+<header><div><small id="dayStamp">APPENNINO / 3 KM</small><h2 id="dayTitle">Gara del giorno</h2></div><button id="dayClose" aria-label="Chiudi">×</button></header>
+<nav><button id="dayToday">Oggi</button><button id="dayPast">Ieri · Fuori classifica</button><button id="dayRefresh" aria-label="Aggiorna classifica">↻</button></nav>
+<section id="dayGrid"><div>
+<div id="dayCars"></div>
+<label for="dayName">NICKNAME PUBBLICO</label><input id="dayName" maxlength="18" placeholder="Scegli un nome" autocomplete="nickname">
+<p id="dayRules"></p><button class="go" id="dayStart" disabled>PARTI</button>
+<p id="dayMsg" role="status"></p></div>
+<div><h3 id="dayRank">Classifica</h3><div id="dayRows"></div>
+<h3>Vincitori di ieri</h3><div id="dayChamp"></div></div></section>
+</dialog>
 <dialog id="challengePanel"><button id="closePanel" aria-label="Chiudi">✕</button><small style="color:#82cfff">Rally Club / Ghost</small><h2 id="panelTitle"></h2><p id="panelNote"></p>
 <section id="netBox" hidden><label for="pilotName">Nome pilota</label><input id="pilotName" maxlength="18" placeholder="Il tuo nickname" autocomplete="nickname">
 <p>Chi ha il link vede nome, percorso, meteo, traiettoria e tempi del gruppo. Ogni giro resta online 3 giorni. <a href="./privacy.html" target="_blank" rel="noopener">Dettagli</a></p>
@@ -1072,7 +1111,7 @@ shader(gl.VERTEX_SHADER,`
 attribute vec3 p,c;
 uniform vec3 eye,car;
 uniform vec4 rot;
-uniform float aspect,body,wheelAngle,tilt,roll,reflectX;uniform vec3 suspension;uniform float shortBase;
+uniform float headLean;uniform float aspect,body,wheelAngle,tilt,roll,reflectX;uniform vec3 suspension;uniform float shortBase;
 varying vec3 tint,pos,localCar; varying float correction;
 void main(){
  tint=c;correction=1.;localCar=p;
@@ -1108,14 +1147,16 @@ void main(){
  float x=a.x*rot.x-a.z*rot.y;
  float z=a.x*rot.y+a.z*rot.x;
  float depth=z*cos(tilt)-a.y*sin(tilt);
- gl_Position=vec4(x*reflectX*1.65/aspect,(a.y*cos(tilt)+z*sin(tilt))*1.65,depth*1.00012-.28,depth);
+ vec2 img=vec2(x*reflectX,a.y*cos(tilt)+z*sin(tilt));
+ img+=headLean*vec2(-img.y,img.x);
+ gl_Position=vec4(img.x*1.65/aspect,img.y*1.65,depth*1.00012-.28,depth);
 }`);
 shader(gl.FRAGMENT_SHADER,`
 precision highp float;
 varying vec3 tint,pos,localCar; varying float correction;
 uniform vec3 eye;
 uniform vec4 rot;
-uniform vec4 photoFlash;uniform sampler2D materials;uniform float aspect,body,tilt,seconds,ghostOpacity,amber;
+uniform vec4 photoFlash;uniform sampler2D materials;uniform float headLean;uniform float aspect,body,tilt,seconds,ghostOpacity,amber;
 float hash(vec2 p){
  vec3 p3=fract(vec3(p.xyx)*.1031);
  p3+=dot(p3,p3.yzx+33.33);
@@ -2548,10 +2589,14 @@ function shortcuts(saved,cover){
    }
    l[4]=(a+j)/2;r[4]=(b-j)/2;rows.push([l,r])
   }
-  return {a,b,k,rows,paved:!saved&&(curve<1.77||cover(A.x,A.z)===4),score:(b-a)*unit*.5-d-.3*abs(curve-PI)}
+  const crossRows=rows.map(([l,r])=>[0,.12,.32,.5,.68,.88,1].map(t=>{
+   const f=t*t*(3-2*t),mix=(i,u=t)=>l[i]+(r[i]-l[i])*u;
+   return [mix(0),mix(1,.55*t+.45*f),mix(2),.057,mix(4)]
+  }));
+  return {a,b,k,rows,crossRows,paved:!saved&&(curve<1.77||cover(A.x,A.z)===4),score:(b-a)*unit*.5-d-.3*abs(curve-PI)}
  }
  function accept(c){
-  if(!c||roads[c.a].cut||roads[c.b].cut)return;
+  if(!c||roads.slice(c.a,c.b+1).some(p=>p.cut))return;
   for(let j=c.a;j<=c.b;j++)roads[j].cut=c;
   list.push(c.paved?[c.a,c.b,1]:[c.a,c.b])
  }
@@ -2563,29 +2608,34 @@ function shortcuts(saved,cover){
    if(abs(wrap(dir((i>>1)+5)-dir((i>>1)-5)))<.46)continue;
    for(let h=23;h>=6;h--){let c=candidate(i-h,i+h);if(c){options.push(c);break}}
   }
-  for(const c of options.sort((a,b)=>b.score-a.score))accept(c)
+  for(const c of options.sort((a,b)=>b.score-a.score)){
+   if(!roads[c.a].cut&&!roads[c.b].cut){accept(c);continue}
+   // Preserve the second apex of consecutive hairpins by shortening only its shoulders.
+   const mid=(c.a+c.b)/2;
+   if(roads[mid].cut)continue;
+   for(let h=mid-c.a-1;h>=6;h--){
+    if(roads[mid-h].cut||roads[mid+h].cut)continue;
+    const smaller=candidate(mid-h,mid+h);
+    if(smaller){accept(smaller);break}
+   }
+  }
  }
 }
 function drawCuts(){
  for(let [a] of roads.cuts){
-  const {rows,paved}=roads[a].cut;
-  function point(j,t,y=0){
-   const [l,r]=rows[j];
-   return [l[0]+(r[0]-l[0])*t,l[1]+(r[1]-l[1])*t+y,l[2]+(r[2]-l[2])*t]
+  const {rows,crossRows:g,paved}=roads[a].cut;
+  for(let j=1;j<g.length;j++){
+   for(let i=0;i<6;i++){
+    const col=paved?[0x4a4b4e,0x47494c,0x484a4d,0x484a4d,0x47494c,0x4a4b4e]:
+      [0x917d62,0xa18b69,0xab9571,0xab9571,0xa18b69,0x917d62];
+    const p=g[j-1][i],q=g[j-1][i+1],r=g[j][i],s=g[j][i+1];
+    const b=paved?1:.994+.007*sin(j*.73+i);
+    tri(p,q,s,col[i],b);tri(p,s,r,col[i],b)
+   }
   }
-  for(let j=0;j<rows.length-1;j++){
-   if(paved){
-    quad(point(j,0),point(j,1),point(j+1,1),point(j+1,0),0x494b4e);
-    for(let t of [.22,.74])quad(point(j,t,.006),point(j,t+.04,.006),point(j+1,t+.04,.006),point(j+1,t,.006),0x414346);
-    continue
-   }
-   const lanes=[0,.09,.22,.33,.68,.79,.92,1];
-   for(let k=0;k<7;k++){
-    let l=lanes[k],r=lanes[k+1];
-    quad(point(j,l),point(j,r),point(j+1,r),point(j+1,l),[0xab8b61,0xc0a074,0x987651,0xb99769,0x997755,0xc2a177,0xab8b61][k],.98+.03*sin(j*77+k));
-    let t=l+.35*(r-l);
-    tri(point(j,t,.012),point(j,t+.012,.012),point(j+1,t,.012),j%2?0x907051:0xe1bb87,.91)
-   }
+  for(let i=0;i<6;i++){
+   const u=g[0][i],v=g[0][i+1];
+   quad(u,v,[v[0],v[1]-.65,v[2]],[u[0],u[1]-.65,u[2]],paved?0x44464a:0x907450)
   }
   const [u,v]=rows[0];quad(u,v,[v[0],v[1]-.65,v[2]],[u[0],u[1]-.65,u[2]],0x907450)
  }
@@ -2593,7 +2643,7 @@ function drawCuts(){
 // Local projection across the gravel. Switch to the opposite leg only inside the painted patch.
 function onCut(c,x,z,progression=false){
  if(!c)return;
- const rows=c.rows;
+ const rows=c.crossRows;
  function hit(a,b,d){
   const u=b[0]-a[0],v=b[2]-a[2],m=d[0]-a[0],n=d[2]-a[2],det=u*n-v*m;
   if(abs(det)<1e-8)return;
@@ -2601,9 +2651,12 @@ function onCut(c,x,z,progression=false){
   if(f>=-.00001&&g>=-.00001&&f+g<=1.00001)return progression?a[4]+f*(b[4]-a[4])+g*(d[4]-a[4]):a[1]+f*(b[1]-a[1])+g*(d[1]-a[1])-.057
  }
  for(let i=1;i<rows.length;i++){
-  const [p,q]=rows[i-1],[r,s]=rows[i];
+  const l=rows[i-1],m=rows[i];
+  for(let k=0;k<6;k++){
+  const p=l[k],q=l[k+1],r=m[k],s=m[k+1];
   const y=hit(p,q,s)??hit(p,s,r);
   if(y!==undefined)return y
+  }
  }
 }
 function driveHeight(s,x,z){return onCut(roads?.[round(s*2)]?.cut,x,z)??sampleElevation(s)}
@@ -2719,7 +2772,7 @@ function roadway(cover,mapped){
    }
    band(0,.06,i%5<2?0xe7dcb6:asphalt);
    band(.06,1.05,asphalt);band(1.05,1.75,0x494b4e);band(1.75,3.14,asphalt);
-   band(3.14,3.75,0x494b4e);band(3.75,4,asphalt);band(4,4.13,0xfff4da);
+   band(3.14,3.75,0x494b4e);band(3.75,4,asphalt);band(4,4.13,roads[j].cut?.k===(side>0?1:0)&&j<roads[j].cut.b?(roads[j].cut.paved?asphalt:0xbdb6a1):0xfff4da);
    band(4.13,4.35,asphalt);
    let [ux,,uz]=pt(j,FENCE+.33);
    let urban=(mapped&&(buildingAt(ux,uz,19)||cover(ux,uz)===4)),branch=nearStreet(ux,uz,.7);
@@ -3143,7 +3196,7 @@ function drive(dt){
  const curvature=roadS>=r&&roadS<=N-r?(sampleElevation(hi)+sampleElevation(lo)-2*sampleElevation(roadS))/(r*unit)**2*align**2:0;
  const aero=G*c.down/c.mass*(speed/55.55556)**2;
  const normal=G*cos(slope)+aero+clamp(curvature,-.15,.15)*speed*speed;
- if(!d.air&&normal<-.25&&speed>7){d.air=true;d.vy=v*sin(slope)}
+ if(!d.air&&!wasOnCut&&normal<-.25&&speed>7){d.air=true;d.vy=v*sin(slope)}
  d.landing*=Math.exp(-dt*12);
  const total=d.air?0:clamp(normal/G+d.landing*.7,.04,2.15+aero/G);
  d.load+=(total-d.load)*min(1,dt*32);
@@ -3354,7 +3407,7 @@ function tickFeedback(before,dt){
 let state='menu',px,pz,yaw,cam,v,steer,heading,progress,elapsed,off,penalty,stageTime,view=3,keys={},sound=true,audio,osc,gain,spoken=-1,previous;
 const fmt=t=>precise(t);
 // Continuous position along the centreline. Avoid snapping the eye to each 2 m sample.
-let roadS=0,eyeYaw=0,eyePitch=0,eyeHeight=0;
+let lean245=0,fore245=0,roadS=0,eyeYaw=0,eyePitch=0,eyeHeight=0;
 function sampleElevation(s){
  s=clamp(s,0,N);
  let i=floor(s),f=s-i;
@@ -3367,12 +3420,15 @@ function pitchTarget(s,a){
  return clamp(Math.atan((sampleElevation(end)-sampleElevation(start))/max(.1,(end-start)*unit)*cos(a-t)),-.43,.43)
 }
 function centerEye(){
- roadS=progress;eyeYaw=yaw;eyeHeight=sampleElevation(roadS);eyePitch=pitchTarget(roadS,yaw)
+ lean245=fore245=0;roadS=progress;eyeYaw=yaw;eyeHeight=sampleElevation(roadS);eyePitch=pitchTarget(roadS,yaw)
 }
 function trackEye(dt){
- let u=1-Math.exp(-dt*20);
+ let u=1-Math.exp(-dt*16);
+ // Vestibular response, sampled on the fixed physics clock.
+ lean245+=(clamp(-dyn.ay*.00084+dyn.roll*.09,-.019,.019)-lean245)*(1-Math.exp(-dt*8.6));
+ fore245+=(clamp(dyn.ax*.003,-.047,.042)-fore245)*(1-Math.exp(-dt*9));
  eyeYaw+=wrap(yaw-eyeYaw)*u;
- let desired=pitchTarget(roadS,eyeYaw)+clamp(dyn.ax*.00125,-.018,.014);
+ let desired=pitchTarget(roadS,eyeYaw)+clamp(dyn.ax*.00115+fore245*.18,-.022,.018);
  eyePitch+=(desired-eyePitch)*(1-Math.exp(-dt*7.8));
  let h=dyn.y+dyn.heave*.43;
  let verticalSpeed=v*Math.sin(desired);
@@ -3543,7 +3599,7 @@ function resolveShoulder(position,closestX,closestZ,loose){
  if(wheelsIn||dyn.air)outsideTime=0;
  else outsideTime+=STEP;
  // Ignore brief loss of contact while clipping a kerb, or flying over a crest.
- exitPending=outsideTime>=.2-1e-8;
+ exitPending=outsideTime>=1-1e-8;
  px=round(px*1e8)/1e8;pz=round(pz*1e8)/1e8;
  heading=round(heading*1e9)/1e9;yaw=round(yaw*1e9)/1e9;v=round(v*1e8)/1e8
 }
@@ -3587,7 +3643,7 @@ function guideMesh(){
 function reset(){
  resetContact();[px,pz]=at(progress);yaw=cam=heading=dir(progress);boost=0;compressor=freshCompressor();v=steer=off=0;centerEye();chassisReset()
 }
-function showMenu(){queueMicrotask(showPersonal);
+function showMenu(){if(dailyRun)return returnFromDay(false);queueMicrotask(showPersonal);
  if(challenge?.personal){
   challenge=challenge.previous||null;
   if(!challenge)chooseWeather(climate)
@@ -3606,7 +3662,7 @@ function load(raw,name,offline=false,route=null,deferWorld=false){
  showMenu()
 }
 function start(){
- if(challenge&&play.disabled)return;
+ if(dailyRun&&state!=='menu'||challenge&&play.disabled)return;
  if(!world)build();flashSpot=null;for(let p of stands)p.done=p.boo=p.shot=false;
  selectBest(climate);leaveAtlas();newRun();
  $('gap').querySelector('small').textContent=challenge?.personal?'DISTACCO · RECORD':'DISTACCO · GHOST';
@@ -3687,7 +3743,7 @@ function saveBest(){
  const r=personalBest=lastRun;
  record=elapsed;remember(r);showPersonal();localProblem=false;
  localData(key,r).then(saved=>{
-  if(saved&&saved.time<r.time&&key===r.key){spatialGhost(saved);remember(saved);personalBest=saved;record=saved.time;showPersonal();freshBest=false;if(state==='end')results()}
+  if(saved&&saved.time<r.time&&key===r.key){spatialGhost(saved);remember(saved);personalBest=saved;record=saved.time;showPersonal();freshBest=false;if(state==='end'&&!dailyRun)results()}
  }).catch(()=>{
   localProblem=true;
   if(state==='end'&&key===r.key)$('localNotice').hidden=false
@@ -3706,7 +3762,7 @@ function finish(){
  
  lastRun=endTrace();state='end';mobileState();silence();freshBest=!record||elapsed<record;
  if(freshBest)saveBest()
- results()
+ results();if(dailyRun)dayResult()
 }
 function move(dt){
  if(state==='count'){gridStep();return}
@@ -3737,9 +3793,9 @@ function hud(){
  startPanel();
  $('hint').style.cssText=view===3?'bottom:37%;font-size:13px;color:#ffdd88':''; $('hint').textContent=keys.Space?'FRENO A MANO':abs(wrap(dir(progress)-yaw))>2?'SENSO INVERSO · R PER RIPOSIZIONARTI':wheelsIn<4?'BANCHINA':(view===3?'':'SPAZIO  FRENO A MANO   /   C  VISUALE   /   ESC  MENU');
  if(mobile)$('hint').textContent=keys.Space?'FRENO A MANO':abs(wrap(dir(progress)-yaw))>2?'SENSO INVERSO':wheelsIn<4?'BANCHINA':'';
- if(state==='run'&&tick<returnNotice)$('hint').textContent='RIENTRO AUTOMATICO   +3 s';
+ if(state==='run'&&tick<returnNotice)$('hint').textContent='RIENTRO AUTOMATICO   +5 s';
  else if(state==='run'&&wasOnCut)$('hint').textContent=roads[round(roadS*2)]?.cut?.paved?'TAGLIO · ASFALTO':'TAGLIO · STERRATO';
- else if(state==='run'&&outsideTime>0)$('hint').textContent='RIENTRA IN PISTA';
+ else if(state==='run'&&outsideTime>.12)$('hint').textContent='RIENTRA  /  '+(1-outsideTime).toFixed(1)+' s';
  let upcoming=notes.filter(n=>n.i>progress+1).slice(0,2);
  $('pacenotes').innerHTML=upcoming.map(n=>
 '<div style="--c:'+(n.grade<3?'#ff7754':n.grade<5?'#ffda5c':'#d5ff51')+'"><b>'+(n.a>0?'&#8625;':'&#8624;')+n.grade+'</b><small>'+(n.a>0?'DX':'SX')+' · '+round((n.i-roadS)*stageDistance/N)+' m</small></div>').join('')||'<div>🏁 ARRIVO</div>';
@@ -3764,13 +3820,14 @@ function render(t){
  }else gl.uniform4f(flashU,0,0,0,0);
  gl.uniform1f(flipU,1);gl.uniform2f(inertiaU,sideLoad,longLoad);gl.uniform1f(waterTime,t*.001);gl.clearColor(.47,.75,.9,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const review=state==='review',menu=state==='menu',inside=!menu&&!review&&view===3;
+ gl.uniform1f(leanU,inside?lean245:0);
  const f=state==='run'?clamp(carry/STEP,0,1):1,dr=dyn;
  const pose=review?film.pose:{x:dr.prevX+(px-dr.prevX)*f,z:dr.prevZ+(pz-dr.prevZ)*f,y:dr.prevY+(dr.y-dr.prevY)*f,a:dr.prevA+wrap(yaw-dr.prevA)*f,s:dr.prevS+(roadS-dr.prevS)*f,speed:v,pitch:dr.pitch,heave:dr.heave,bank:dr.roll,turn:steer,braking:keys.Space||keys.KeyS||keys.ArrowDown};
  const target=review?filmTarget():pose;gl.uniform3f(suspensionU,pose.bank,pose.heave,pose.turn);
  const angle=review?film.follow+film.offset:menu?yaw+2.55+.36*sin(t*.00035):inside?dr.prevEye+wrap(eyeYaw-dr.prevEye)*f:dr.prevCam+wrap(cam-dr.prevCam)*f;
  const radius=review?13*max(1,h/w):0;
- const range=review?radius*cos(film.elevation):menu?7.2:[7.1,10,-1.02,.05][view];
- const side=menu?-2.65:inside?-.42:0;
+ const range=review?radius*cos(film.elevation):menu?7.2:[7.1,10,-1.02,.05+fore245][view];
+ const side=menu?-2.65:inside?-.42+lean245*2.35:0;
  const ex=target.x-range*sin(angle)+side*cos(angle),ez=target.z-range*cos(angle)-side*sin(angle);
  const slope=pitchTarget(pose.s,angle),altitude=pose.y;
  const eyeY=review?target.y+.85+radius*sin(film.elevation):inside?eyeHeight+1.39:altitude-range*Math.tan(slope)+(menu?2.3:[3.35,5,1.76][view]);
@@ -3793,13 +3850,15 @@ function render(t){
  if(!inside){carBody(review?pose.spin:spinDistance);if(!menu&&pose.braking)drawMesh(groupB?granLamps:v6?whiteLamps:turbo?blueLamps:brakeLamps,1)}
  if(!menu)drawOpponent(angle,ex,ez);
  if(climate&2)rainPass();
+ gl.uniform1f(leanU,0);
  const cab=$('cabin');cab.hidden=!inside;
+ cab.style.transform=inside?'translate('+(-lean245*15)+'%,'+(fore245*9)+'%) rotate('+(lean245*.34)+'rad) scale(1.018)':'';
  if(inside){
   gl.clear(gl.DEPTH_BUFFER_BIT);
   if(document.createElement&&typeof cab.getContext?.('2d')?.createLinearGradient==='function'&&cab.nodeType===1)interior(cab,w,h,angle,ex,eyeY,ez)
  }
 }
-const suspensionU=U('suspension'),waterTime=U('seconds'),flashU=U('photoFlash');
+const leanU=U('headLean'),suspensionU=U('suspension'),waterTime=U('seconds'),flashU=U('photoFlash');
 let lastTime=0,lastHUD=-100;
 function frame(t){
  let delta=max(0,(t-lastTime)/1000);if(delta>2&&playing()){pause();delta=0}lastTime=t;
@@ -3813,7 +3872,7 @@ function frame(t){
 }
 onkeydown=e=>{
  if(expanded&&e.code==='Escape'){$('leaveMap').onclick();return}
- if(state==='menu'||panel.open)return;
+ if(state==='menu'||panel.open||dayPanel.open)return;
  if(state==='review'){reviewKey(e);return}
  if(state==='end'&&e.code!=='Escape'&&(e.code!=='Enter'||e.target?.tagName==='BUTTON'))return;
  e.preventDefault();keys[e.code]=true;if(e.repeat)return;
@@ -3828,7 +3887,7 @@ onkeydown=e=>{
    if(sound)audio?.resume()
   }}
  if(e.code==='KeyR'&&state==='run'){recover()}
- if(e.code==='Enter'&&state==='end')start()
+ if(e.code==='Enter'&&state==='end'){if(dailyRun)returnFromDay(true);else start()}
 };
 onkeyup=e=>{if(state==='review'){film.controls[e.code]=false;return}keys[e.code]=false;};
 onblur=()=>{stopFilmInput();keys={};if(state==='run'||state==='count')pause()};
@@ -4174,13 +4233,19 @@ const zones=[
  ['Brasile',-22.43,-42.98],['Argentina',-31.42,-64.49],['Cile',-33.44,-70.56],
  ['Perù',-13.52,-71.97],['Ecuador',-.2,-78.49]
 ];
-function randomPair(){
- let j=floor(Math.random()*(zones.length-(lastZone>=0?1:0)));
- if(lastZone>=0&&j>=lastZone)j++;
- lastZone=j;
- const [name,lat,lon]=zones[j],theta=Math.random()*2*PI;
+function randomPair(seq){
+ const random=seq?seq.next:Math.random,last=seq?seq.last:lastZone;
+ let j=floor(random()*(zones.length-(last>=0?1:0)));
+ if(last>=0&&j>=last)j++;
+ if(seq)seq.last=j;else lastZone=j;
+ const [name,lat,lon]=zones[j],theta=random()*2*PI;
  const point=(a,d)=>worldToGeo([sin(a)*d,cos(a)*d],lat,lon).map(v=>+v.toFixed(6));
- return [name,point(theta,2100+Math.random()*1900),point(theta+PI+(Math.random()-.5)*1.1,2000+Math.random()*1700)]
+ return [name,point(theta,2100+random()*1900),point(theta+PI+(random()-.5)*1.1,2000+random()*1700)]
+}
+function dailyPairs(date){
+ let seed=Number(date.replaceAll('-',''));
+ const seq={last:-1,next:()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}};
+ return Array.from({length:6},()=>randomPair(seq))
 }
 $('lucky').onclick=async()=>{
  if(challenge||state!=='menu')return;
@@ -4262,7 +4327,7 @@ $('demo').onclick=()=>{
  stopSearch();luckyName='';mapStatus();load(example,'Passo del Falco / offline',true);play.disabled=false;$('info').hidden=false;
  msg.textContent='Allenamento su una strada di fantasia.'
 };
-window.ononline=()=>{if(state==='menu'&&!challenge&&!active&&field.value.trim()&&destination.value.trim()&&(play.disabled||!source))generate()};
+window.ononline=()=>{if(state==='menu'&&!dayPanel.open&&!challenge&&!active&&field.value.trim()&&destination.value.trim()&&(play.disabled||!source))generate()};
 // AR2 records changes in key state at 120 Hz. Race time includes recovery penalties.
 const HZ=120,STEP=1/HZ;
 let carry=0,tick=0,challenge=null,sharedTrack=null,runId='',completed=false;
@@ -4276,7 +4341,7 @@ function newRun(){
  $('gap').hidden=!challenge;
 }
 function recover(){
- penalty+=3;elapsed=tick/HZ+penalty;reset();capturePose()
+ penalty+=5;elapsed=tick/HZ+penalty;reset();capturePose()
 }
 function runTick(){
  
@@ -4347,7 +4412,7 @@ function from64(s){return Uint8Array.from(atob(s.replaceAll('-','+').replaceAll(
 async function compressCode(best=null){
  const r=best||lastRun;
  const l=encodeSpatial(r);if(l.length>11900000)failTransfer('Replay troppo lungo per il link. Resta disponibile sul dispositivo.');
- const header={id:r.id,stage:currentRoom?.road||racePacket(),ticks:r.ticks,penalty:r.penalty,w:r.weather,physics:24,telemetry:2,hz:HZ,rate:r.hz,count:r.count,launch:r.launch,model:r.model,time:r.time,track:r.key};
+ const header={id:r.id,recovery:r.count===r.ticks+1+r.penalty/5?5:3,stage:dailyRun?.stage||currentRoom?.road||racePacket(),ticks:r.ticks,penalty:r.penalty,w:r.weather,physics:24,telemetry:2,hz:HZ,rate:r.hz,count:r.count,launch:r.launch,model:r.model,time:r.time,track:r.key};
  const packet=new Blob([JSON.stringify(header),'\n',l]);
  if(typeof CompressionStream==='undefined')return 'AR2.'+to64(codec().gzip(new Uint8Array(await packet.arrayBuffer()),{level:9}));
  const stream=packet.stream().pipeThrough(new CompressionStream('gzip'));
@@ -4395,7 +4460,7 @@ async function unpackCode(s){
  check([0,1,2,3].includes(p.w));
  if(p.physics!==24||p.telemetry!==2||p.stage.arc!==24)failTransfer('Sfida precedente alla versione 24. Crea una nuova registrazione.');
  check([0,1,2,3].includes(p.model)&&p.stage.car===p.model&&Array.isArray(p.stage.cuts)&&p.hz===HZ&&p.rate===HZ&&p.time===p.ticks/HZ+p.penalty&&[-1,0,1].includes(p.launch));
- check(p.count===p.ticks+1+p.penalty/3&&typeof p.track==='string'&&p.track.length<90);
+ check(p.count===p.ticks+1+p.penalty/(p.recovery===5?5:3)&&typeof p.track==='string'&&p.track.length<90);
  p.originalStage=p.stage;p.stage=expandRoad({...p.stage});delete p.stage.car;
  const log=decodeSpatial(p.bytes,p.count);delete p.bytes;
  return {p,log,stage:trackData(p.stage)}
@@ -4463,9 +4528,9 @@ function spatialGhost(r){
  const crossings=[{s:0,t:0}];let mark=0,prev=-1;
  for(let j=0;j<b.length;j+=STRIDE){
   const q=b[j+4]**2+b[j+5]**2+b[j+6]**2+b[j+7]**2,ds=b[j+8],dt=b[j]-prev;
-  check(dt>0&&(dt===1||dt===360)&&q>99900000&&q<100100000&&ds>=0&&ds<=N*1000);
+  check(dt>0&&(dt===1||dt===360||dt===600)&&q>99900000&&q<100100000&&ds>=0&&ds<=N*1000);
   check(abs(b[j+1])<=4200000&&abs(b[j+2])<=6000000&&abs(b[j+3])<=4200000&&abs(b[j+10])<15000&&b[j+11]>=0&&b[j+11]<=12000);
-  check(b[j+12]>=0&&b[j+12]<=255&&abs(b[j+13])<=127&&b[j+14]>=0&&b[j+14]<=7&&b[j+15]>=0&&b[j+15]<=255&&b[j+16]>=0&&b[j+16]<3000&&abs(b[j+17])<=300&&b[j+18]>=0&&b[j+18]<=255&&b[j+19]>=0&&b[j+19]<=120&&b[j+20]>=0&&b[j+20]<=5);
+  check(b[j+12]>=0&&b[j+12]<=255&&abs(b[j+13])<=127&&b[j+14]>=0&&b[j+14]<=7&&b[j+15]>=0&&b[j+15]<=255&&b[j+16]>=0&&b[j+16]<15000&&abs(b[j+17])<=300&&b[j+18]>=0&&b[j+18]<=255&&b[j+19]>=0&&b[j+19]<=120&&b[j+20]>=0&&b[j+20]<=5);
   prev=b[j];
   if(ds>=mark+500&&ds<N*1000){mark=ds;crossings.push({s:ds/1000,t:prev/HZ})}
  }
@@ -4492,7 +4557,7 @@ function poseAt(data,t,out={}){
  let x=k*b[i+4]+l*b[j+4],y=k*b[i+5]+l*b[j+5],z=k*b[i+6]+l*b[j+6],w=k*b[i+7]+l*b[j+7],q=2/(x*x+y*y+z*z+w*w);
  out.a=atan2(q*(w*y+x*z),1-q*(y*y+x*x));out.pitch=Math.asin(clamp(q*(y*z-w*x),-1,1));out.bank=atan2(q*(w*z+x*y),1-q*(x*x+z*z));
  out.s=read(8)*.001;out.spin=read(9)*.001;out.speed=read(10)*.01;out.rpm=read(11);out.shaft=out.boost=read(12)/255;out.turn=read(13)/127;
- out.braking=!!(b[i+14]&1);out.gas=!!(b[i+14]&2);out.air=!!(b[i+14]&4);out.skid=read(15)/255;out.off=read(16)/100;out.heave=read(17)*.001;out.level=read(18)/255;out.age=read(19)/120;out.gear=b[i+20];out.waiting=gap>1;out.finished=t>=data.time;
+ out.braking=!!(b[i+14]&1);out.gas=!!(b[i+14]&2);out.air=!!(b[i+14]&4);out.skid=read(15)/255;out.off=read(16)/100;out.heave=read(17)*.001;out.level=read(18)/255;out.age=read(19)/120;out.gear=b[i+20];out.waitSeconds=gap/HZ;out.waiting=gap>1;out.finished=t>=data.time;
  if(out.finished||out.waiting){out.speed=0;out.braking=true}
  return out
 }
@@ -4867,7 +4932,7 @@ function filmLabels(){
  $('filmSeek').value=String(film.t);
  $('filmTime').textContent=precise(film.t)+' / '+precise(filmDuration());
  const subject=filmTarget();
- $('filmSpeed').textContent=subject.finished?'ARRIVO':subject.waiting?'RECUPERO +3 s':round(abs(subject.speed)*3.6)+' km/h';
+ $('filmSpeed').textContent=subject.finished?'ARRIVO':subject.waiting?'RECUPERO +'+subject.waitSeconds+' s':round(abs(subject.speed)*3.6)+' km/h';
  if(film.rival){
   const delta=film.pose.finished?film.data.time-challenge.time:gapAt(film.pose.s,film.t);
   $('filmGap').textContent=signedTime(delta);$('filmGap').style.color=gapColor(delta)
@@ -4971,6 +5036,179 @@ function results(){
  showGap()
 }
 let freshBest=false;
+let dailyRun=null,dayBoard=null,dayBusy=false,dayModel=0,dayOld=false,daySeq=0,dayDirty=false,dayPrev=0,dayTicket=null;
+const dayPanel=$('dayPanel'),dayNames=['Cimone','Monviso','Marmolada','Gran Sasso'];
+function dayMessage(s){$('dayMsg').textContent=s}
+function dayError(e){
+ return ({expired:'Giornata conclusa. Aggiorna la classifica.',taken:'Nome già scelto. Prova un altro nickname.',attempts:'Hai esaurito i tre tentativi con questa auto.',route:'Tracciato non disponibile. Riprova.',limit:'Attendi un minuto e riprova.',replay:'Il server non ha convalidato il replay.',ticket:'Tentativo già registrato o non valido.',name:'Usa da 1 a 18 lettere, numeri, punti, spazi, trattini o underscore.',storage:'Abilita i dati del sito per giocare.',roads:'Nessuna strada disponibile. Controlla la rete e riprova.'})[e.message]||'Connessione al servizio di gara non riuscita. Riprova.'
+}
+async function dayAPI(action,opt={}){
+ await configured;
+ let device=getLocal('dayID');
+ if(!device){device=newID();if(!keepLocal('dayID',device))throw Error('storage')}
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),26000);
+ try{
+  if(!api)throw Error('config');
+  const res=await fetch(api+'/day',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',signal:c.signal,body:JSON.stringify({action,car:dayModel,device,...opt})});
+  const data=await res.json();
+  if(!res.ok)throw Error(data.error||String(res.status));
+  return data
+ }finally{clearTimeout(timer)}
+}
+function dayButtons(){
+ const used=i=>dayBoard?.used.find(r=>r.car===i)?.n||0;
+ for(const el of dayPanel.querySelectorAll('button'))el.disabled=dayBusy;
+ $('dayName').disabled=dayBusy||!!dayBoard?.name;
+ $('dayStart').disabled=dayBusy||!dayBoard||(!dayOld?used(dayModel)>=3:!dayBoard.winners.some(r=>r.car===dayModel));
+ $('dayStart').textContent=dayBusy?'Preparazione…':dayOld?'Sfida il vincitore':used(dayModel)>=3?'Tentativi esauriti':'PARTI  ·  '+(used(dayModel)+1)+'/3';
+ $('dayToday').setAttribute('aria-pressed',String(!dayOld));$('dayPast').setAttribute('aria-pressed',String(dayOld));
+ $('dayCars').replaceChildren();
+ dayNames.forEach((v,i)=>{
+  const b=document.createElement('button');b.style.setProperty('--car',['#ef634b','#579fff','#fff','#ffd44a'][i]);
+  b.setAttribute('aria-pressed',String(i===dayModel));b.disabled=dayBusy;
+  b.textContent=v;
+  const n=document.createElement('small');n.textContent=dayOld?'LIBERA':(3-used(i))+'/3 DISPONIBILI';b.append(n);
+  b.onclick=()=>loadDay(dayOld,i);$('dayCars').append(b)
+ });
+ $('dayRules').textContent=dayOld?'Allenamento libero. Nessun tempo verrà registrato.':'3 partenze per auto, ritiri inclusi. Nome bloccato fino a mezzanotte italiana. Tempi pubblici e ghost del primo condiviso. Usa un nickname.'
+}
+function paintDay(data){
+ dayBoard=data;
+ if(data.name){$('dayName').value=data.name;keepLocal('dayNick',data.name)}
+ const date=data.day.split('-').reverse().join('/');
+ $('dayStamp').textContent=date+'  /  '+(data.area||dailyPairs(data.day)[0][0])+'  /  3 KM  /  '+condition(data.weather).replace('�','·');
+ $('dayRank').textContent=dayNames[dayModel]+' · '+(dayOld?'Risultati di ieri':'Classifica di oggi');
+ $('dayRows').replaceChildren();$('dayChamp').replaceChildren();
+ data.rows.forEach((r,i)=>{
+  const row=document.createElement('div');row.className='dayLine'+(r.mine?' mine':'');
+  const name=document.createElement('span'),time=document.createElement('b');
+  name.textContent=(i+1)+'.  '+r.name+(r.mine?' · Tu':'');time.textContent=precise(r.ticks/HZ);
+  row.append(name,time);$('dayRows').append(row)
+ });
+ if(!data.rows.length)$('dayRows').textContent=dayOld?'Nessun arrivo.':'Nessun tempo. Apri la classifica!';
+ for(const r of data.winners){
+  const b=document.createElement('button');b.textContent=dayNames[r.car]+'  /  '+r.name;
+  const t=document.createElement('b');t.textContent=precise(r.ticks/HZ)+' ›';b.append(t);
+  b.onclick=()=>loadDay(true,r.car);$('dayChamp').append(b)
+ }
+ if(!data.winners.length)$('dayChamp').textContent='Nessun vincitore ieri.';
+ dayButtons()
+}
+async function loadDay(old=false,car=dayModel){
+ if(dayBusy)return;
+ dayModel=car;dayOld=old;
+ const seq=++daySeq,prior=dayBoard;dayBoard=null;
+ dayMessage('Aggiorno la classifica…');dayButtons();
+ try{
+  let data=await dayAPI('board',old&&prior?{day:prior.yesterday}:{});
+  if(seq!==daySeq)return;
+  if(old&&data.day!==data.yesterday)data=await dayAPI('board',{day:data.yesterday});
+  if(seq!==daySeq)return;
+  paintDay(data);dayMessage(data.rows.length?'Ghost da battere  /  '+data.rows[0].name+'  ·  '+precise(data.rows[0].ticks/HZ):'')
+ }catch(e){if(seq===daySeq)dayMessage(dayError(e))}
+}
+function openDay(old=false,car=modelID()){
+ dayPrev=climate;dayDirty=false;dayBoard=null;
+ $('dayName').value=getLocal('dayNick')||getLocal('pilot')||'';
+ dayPanel.showModal();dayPanel.scrollTop=0;loadDay(old,car)
+}
+function leaveDay(){
+ if(dayBusy)return;
+ ++daySeq;dayPanel.close();
+ if(dayDirty){dayDirty=false;challenge=null;useCar(preference);chooseWeather(dayPrev);showAtlas();edited()}
+}
+$('dayClose').onclick=leaveDay;dayPanel.oncancel=e=>{e.preventDefault();leaveDay()};
+$('dailyButton').onclick=()=>openDay();
+$('dayToday').onclick=()=>loadDay(false);$('dayPast').onclick=()=>loadDay(true);$('dayRefresh').onclick=()=>loadDay(dayOld);
+async function dayRoute(day,id){
+ let cfg=await dayAPI('prepare',{day}),local=null;
+ if(!cfg.stage){
+  if(dayOld)throw Error('route');
+  const pairs=dailyPairs(day);
+  for(let index=0;index<pairs.length;index++){
+   let [zone,a,b]=pairs[index];
+   dayMessage('Cerco la speciale di 3 km · '+zone);
+   let route;
+   try{route=await fetchStage(a,b,active.signal,[])}catch(e){if(id!==revision||e.message.includes('raggiungibili'))throw Error('roads');continue}
+   if(route.limit!==3000||route.snap.some(x=>x>2200))continue;
+   dayMessage('Preparo quote, curve e paesaggio…');
+   await Promise.all([getProfile(route,route.lat,route.lon,id),getScene(route,region(route.lat,route.lon),id)]);
+   check(id===revision);
+   load(route.line,zone,false,route);
+   const packet={...sharedTrack,arc:24,edges:storeEdges(),cuts:roads.cuts};
+   cfg=await dayAPI('init',{day,index,stage:packet});
+   if(JSON.stringify(cfg.stage)===JSON.stringify(packet))local=route;
+   break
+  }
+  if(!cfg.stage)throw Error('roads')
+ }
+ const {raw,route}=trackData(cfg.stage);
+ dayMessage('Carico '+cfg.area+' · '+dayNames[dayModel]+'…');
+ load(raw,'Gara del giorno / '+cfg.area,false,route,true);sharedTrack=cfg.stage;
+ if(local){configureTerrain({...route,scene:local.scene,relief:local.relief},false);build();play.disabled=false}
+ else await prepareDuel(route);
+ check(!play.disabled&&id===revision&&storeEdges()===cfg.stage.edges&&JSON.stringify(roads.cuts)===JSON.stringify(cfg.stage.cuts));
+ return cfg
+}
+async function launchDay(){
+ if(dayBusy||!dayBoard||$('dayStart').disabled)return;
+ const name=$('dayName').value.trim().normalize('NFKC').replace(/ +/g,' ');
+ if(!/^[\p{L}\p{N}_. -]{1,18}$/u.test(name)){dayMessage(dayError(Error('name')));$('dayName').focus();return}
+ const day=dayBoard.day,car=dayModel,old=dayOld;
+ dayBusy=dayDirty=true;dayButtons();dayMessage('Verifico la speciale…');
+ if(!audio)try{const A=window.AudioContext||window.webkitAudioContext;audio=new A();engine=powerAudio(audio)}catch{audio=null}audio?.resume();
+ stopSearch();active=new AbortController();const id=revision;
+ challenge=null;drawBoard(null);useCar(car);chooseWeather(dayBoard.weather);
+ try{
+  const cfg=await dayRoute(day,id);
+  check(cfg.weather===dayBoard.weather&&id===revision);
+  if(dayTicket?.day!==day||dayTicket.car!==car||dayTicket.name!==name)dayTicket={day,car,name,ticket:newID()};
+  const entry=dayTicket;
+  dayMessage('Recupero il fantasma più veloce…');
+  const {leader,slot}=await dayAPI(old?'practice':'start',entry);
+  if(old&&!leader)throw Error('expired');
+  if(leader){
+   const {p,log}=await unpackCode(leader.replay);
+   check(p.model===car&&p.w===cfg.weather&&p.ticks+p.penalty*HZ===leader.ticks);
+   challenge=spatialGhost({...p,buf:log,weather:p.w})
+  }
+  keepLocal('dayNick',name);
+  dailyRun={...entry,old,slot,stage:{...cfg.stage,car},leader:leader?.name,prev:dayPrev};
+  dayTicket=null;dayDirty=false;
+  dayPanel.close();start();
+  $('gap').querySelector('small').textContent=leader?'1° · '+leader.name:'GARA DEL GIORNO'
+ }catch(e){dayMessage(dayError(e));challenge=null}
+ finally{dayBusy=false;dayButtons();endSearch()}
+}
+$('dayStart').onclick=launchDay;
+function returnFromDay(board){
+ const event=dailyRun;if(!event)return;
+ dailyRun=null;challenge=null;useCar(preference);chooseWeather(event.prev);
+ showMenu();$('gap').hidden=true;edited();
+ if(board)openDay(event.old,event.car)
+}
+function dayResult(){
+ const event=dailyRun;
+ const out=document.createElement('p');out.className='lime';
+ $('veil').prepend(out);
+ $('again').textContent='Classifica';$('again').onclick=()=>returnFromDay(true);
+ $('back').onclick=()=>returnFromDay(false);
+ $('freeAfter')?.remove();$('raceBest').parentElement.remove();
+ if(event.old){out.textContent='Sfida di ieri · Fuori classifica';return}
+ const retry=document.createElement('button');retry.textContent='Riprova invio';retry.hidden=true;out.after(retry);
+ let packet;
+ async function send(){
+  retry.hidden=true;out.textContent='Tentativo '+event.slot+'/3 · Registro il tempo…';
+  try{
+   packet=packet||await compressCode();
+   const {leader}=await dayAPI('finish',{day:event.day,car:event.car,ticket:event.ticket,code:packet});
+   out.textContent=(leader.name===event.name&&leader.ticks===lastTimeTicks?'1° posto · Il tuo ghost è in testa':'1° '+leader.name+' · '+precise(leader.ticks/HZ))+' / '+(3-event.slot)+' tentativi rimasti'
+  }catch(e){out.textContent=dayError(e);retry.hidden=e.message==='expired'}
+ }
+ const lastTimeTicks=tick+penalty*HZ;
+ retry.onclick=send;send()
+}
+
 
 const mobile=!!(window.navigator&&(/Android|iPhone|iPad|iPod|Mobile|Silk|Tablet|Windows Phone/i.test(window.navigator.userAgent)||(window.navigator.maxTouchPoints>1&&(/Mac|Linux arm|Linux aarch/i.test(window.navigator.platform)||(/Linux/.test(window.navigator.userAgent)&&window.matchMedia?.('(pointer:coarse) and (hover:none)').matches)))));
 const fingers=new Map(),pedalKeys={stopPad:'ArrowDown',gasPad:'ArrowUp',driftPad:'Space'};
@@ -5063,7 +5301,7 @@ function setupMobile(){
  window.addEventListener('pagehide',()=>{if(playing())pause()})
 }
 function mobilePause(){
- $('veil').innerHTML='<h2>PAUSA</h2><p>La prova è sospesa</p><div class="finishButtons"><button id="resumePad" class="go">Riprendi</button>'+(previous==='run'?'<button id="resetPad">Rimetti in pista (+3 s)</button>':'')+'<button id="menuPad">Menu</button></div>';
+ $('veil').innerHTML='<h2>PAUSA</h2><p>La prova è sospesa</p><div class="finishButtons"><button id="resumePad" class="go">Riprendi</button>'+(previous==='run'?'<button id="resetPad">Rimetti in pista (+5 s)</button>':'')+'<button id="menuPad">Menu</button></div>';
  $('resumePad').onclick=()=>{audio?.resume();pause()};
  if(previous==='run')$('resetPad').onclick=()=>{audio?.resume();pause();if(state==='run'){recover()}};
  $('menuPad').onclick=showMenu
