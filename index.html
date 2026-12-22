@@ -281,7 +281,7 @@ body:not(.mobile) #pacenotes{left:44%}
 <h2 id="bootTitle">Avvio del gioco</h2>
 <p id="bootInfo">Attiva JavaScript e WebGL per giocare.</p><div id="bootGuide">Se il caricamento si interrompe, riapri la pagina in Safari, Chrome, Edge o Firefox.</div></article></section>
 <canvas id="view"></canvas>
-<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v24.0</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
+<section id="menu"><main><div id="intro"><small class="lime">/// &nbsp; Rally Club &nbsp; · &nbsp; v24.1</small><h1>APPENNINO<em>.</em></h1></div><section id="atlas" hidden aria-label="Scelta della prova">
  <header><span id="pinCount">0 / 7</span><button id="undoPin">↶ Elimina ultimo punto</button><button id="clearPins">Azzera</button><button id="leaveMap">Espandi</button></header>
  <div id="geoArea">
   <div id="geoTiles"></div><div id="geoLines"></div>
@@ -2436,7 +2436,7 @@ function crowdAudio(ctx,master){
  return update
 }
 function crowdPass(){
- if(state!=='run'||replaying)return;
+ if(state!=='run')return;
  for(let p of stands){
   const near=abs(p.i-roadS)*unit;
   if(near>44&&!crowdNoise?.active?.has(p))continue;
@@ -2898,19 +2898,12 @@ function rainPass(){
 }
 
 
-let gridTick=0,gridRPM=1100,gridLog=[],launch=0,spinDistance=0,skid=0,trail=[],sway=0,swing=0,pitchSwing=0,pitchRate=0,sideLoad=0,longLoad=0,engine=null;
+let gridTick=0,gridRPM=1100,launch=0,spinDistance=0,skid=0,trail=[],sway=0,swing=0,pitchSwing=0,pitchRate=0,sideLoad=0,longLoad=0,engine=null;
 function rev(old,down){return clamp(old+(down?43:-30),1100,fleet[modelID()].red)}
 function launchAt(r){return r>5600?-1:r>=3900?1:0}
-function gridEnd(pre){
- check(Array.isArray(pre)&&pre.length<=600);
- let j=0,r=1100;
- for(let i=0;i<600;i++){if(pre[j]===i)j++;r=rev(r,j%2)}
- check(j===pre.length);return r
-}
-function unpackGrid(pre){return launchAt(gridEnd(pre))}
 function gridStep(){
  const down=!!(keys.KeyW||keys.ArrowUp);
- if(down!==!!(gridLog.length%2))gridLog.push(gridTick);
+
  gridRPM=rev(gridRPM,down);stageTime=(600-++gridTick)/120;
  if(gridTick===600){launch=launchAt(gridRPM);state='run';keys.Space=false;lastHUD=-100;dyn.rpm=gridRPM;beginTrace()}
 }
@@ -3190,7 +3183,7 @@ function tickFeedback(before,dt){
  const slip=abs(wrap(yaw-heading)),a=abs(v);
  skid=dyn.air?0:clamp(max(dyn.spin,launch<0&&tick<=155&&a>0?1-tick/190:0,keys.Space&&a>3?.96:0,(slip-.053)*10*(a/12),(abs(steer)*a-12)/9),0,1);
  spinDistance+=v*dt+dt*dyn.spin*10+((launch<0&&tick<160&&a>0)?(1-tick/160)*14*dt:0);
- if(!replaying){
+ {
   sideLoad+=(clamp(dyn.ay,-20,20)-sideLoad)*dt*9;
   longLoad+=(clamp((v-before)/dt,-21,17)-longLoad)*dt*8;
   swing+=(-sway*33+sideLoad*1.03-swing*4.4)*dt;sway+=swing*dt;
@@ -3296,7 +3289,7 @@ function impact(nx,nz,material){
  const follow=cos(yaw-tangent)<0?tangent+PI:tangent;
  yaw+=wrap(follow-yaw)*min(.58,.13+normal*.42);
  if(!impactGrace&&normal*speed>2.5){
-  if(!replaying&&sound&&impactNoise)impactNoise(normal*speed,hard);
+  if(sound&&impactNoise)impactNoise(normal*speed,hard);
   impactGrace=18
  }
  v=sign*speed*speedRatio
@@ -3438,7 +3431,7 @@ function start(){
  if(!audio&&Context)try{
   audio=new Context();engine=powerAudio(audio)
  }catch{audio=osc=gain=null}
- audio?.resume();silence();keys={};state='count';progress=elapsed=penalty=0;spoken=-1;stageTime=5;gridLog=[];gridRPM=1100;trail=[];lastTime=window.performance?.now?.()||0;
+ audio?.resume();silence();keys={};state='count';progress=elapsed=penalty=0;spoken=-1;stageTime=5;gridRPM=1100;trail=[];lastTime=window.performance?.now?.()||0;
  gridTick=launch=spinDistance=skid=sway=swing=pitchSwing=pitchRate=sideLoad=longLoad=0;lastHUD=-100;
  reset();$('menu').hidden=$('veil').hidden=true;$('race').hidden=false;mobileState();
 }
@@ -3488,6 +3481,9 @@ async function localData(k,r){
   let value;
   req.onsuccess=()=>{
    value=req.result;
+   if(value&&r&&r.key===key&&value.time<r.time){
+    try{spatialGhost(value)}catch{value=null}
+   }
    if(r&&(!value||!Number.isFinite(value.time)||r.time<=value.time||!(value.buf instanceof Int32Array))){store.put(r,k);value=r}
   };
   tx.oncomplete=()=>ok(value);tx.onabort=tx.onerror=()=>no(Error('Storage'))
@@ -3524,7 +3520,7 @@ function raceBest(){
 }
 function finish(){
  completed=true;
- if(replaying)return;
+ 
  lastRun=endTrace();state='end';mobileState();silence();freshBest=!record||elapsed<record;
  if(freshBest)saveBest()
  results()
@@ -4082,8 +4078,8 @@ $('demo').onclick=()=>{
 };
 window.ononline=()=>{if(state==='menu'&&!challenge&&!active&&field.value.trim()&&destination.value.trim()&&(play.disabled||!source))generate()};
 // AR2 records changes in key state at 120 Hz. Race time includes recovery penalties.
-const HZ=120,STEP=1/HZ,driveKeys=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
-let carry=0,tick=0,challenge=null,sharedTrack=null,runId='',replaying=false,completed=false;
+const HZ=120,STEP=1/HZ;
+let carry=0,tick=0,challenge=null,sharedTrack=null,runId='',completed=false;
 const newID=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
 const precise=t=>String(floor(round(t*1000)/60000)).padStart(2,'0')+':'+(floor(round(t*1000)/1000)%60).toString().padStart(2,'0')+'.'+String(round(t*1000)%1000).padStart(3,'0');
 function newRun(){
@@ -4097,7 +4093,7 @@ function recover(){
  penalty+=3;elapsed=tick/HZ+penalty;reset();capturePose()
 }
 function runTick(){
- if(mobile)steerTick();
+ 
  tick++;elapsed=tick/HZ+penalty;
  drive(STEP);if(!completed)capturePose();
 }
@@ -4378,7 +4374,7 @@ const untilDay = t=>new Date(t*1000).toLocaleString('it-IT',{day:'numeric',month
 function getLocal(k){try{return localStorage.getItem('arc.'+k)||''}catch{return ''}};
 function keepLocal(k,v){try{localStorage.setItem('arc.'+k,v);return true}catch{return false}}
 function onlineError(e){
- return ({400:'Dati non validi. Verifica nickname e replay.',403:'Indirizzo del sito non autorizzato.',404:'Sfida scaduta, precedente alla v19 o non trovata. Se è nuova, riprova fra un minuto.',409:'Auto, percorso o meteo diverso dalla sfida originale.',410:'Sfida scaduta. Puoi creare una nuova classifica.',413:'Replay troppo lungo per il servizio online.',429:'Troppe richieste. Riprova tra un minuto.',config:'Link online non configurati.'})[e.message]||'Servizio non raggiungibile. Controlla la rete e riprova.'
+ return ({400:'Dati non validi. Verifica nickname e replay.',403:'Indirizzo del sito non autorizzato.',404:'Sfida scaduta, precedente alla v24 o non trovata. Se è nuova, riprova fra un minuto.',409:'Auto, percorso o meteo diverso dalla sfida originale.',410:'Sfida scaduta. Puoi creare una nuova classifica.',413:'Replay troppo lungo per il servizio online.',429:'Troppe richieste. Riprova tra un minuto.',config:'Link online non configurati.'})[e.message]||'Servizio non raggiungibile. Controlla la rete e riprova.'
 }
 const recentRooms=new Map(),pendingRuns=new Map();
 async function requestRun(path,data){
@@ -4786,7 +4782,7 @@ let freshBest=false;
 
 const mobile=!!(window.navigator&&(/Android|iPhone|iPad|iPod|Mobile|Silk|Tablet|Windows Phone/i.test(window.navigator.userAgent)||(window.navigator.maxTouchPoints>1&&(/Mac|Linux arm|Linux aarch/i.test(window.navigator.platform)||(/Linux/.test(window.navigator.userAgent)&&window.matchMedia?.('(pointer:coarse) and (hover:none)').matches)))));
 const fingers=new Map(),pedalKeys={stopPad:'ArrowDown',gasPad:'ArrowUp',driftPad:'Space'};
-let wheelID=null,turn=0,pulse=0;
+let wheelID=null,turn=0;
 function playing(){return state==='run'||state==='count'}
 function updatePad(){
  for(let [id,key] of Object.entries(pedalKeys)){
@@ -4796,15 +4792,9 @@ function updatePad(){
 }
 function releasePads(){
  if(!mobile)return;
- fingers.clear();wheelID=null;turn=pulse=0;
+ fingers.clear();wheelID=null;turn=0;
  keys.ArrowLeft=keys.ArrowRight=false;
  $('rim').style.transform='';$('steering').classList.remove('held');updatePad()
-}
-function steerTick(){
- // Distribute partial steering over the same fixed input ticks as a keyboard.
- pulse+=abs(turn);
- let active=pulse>=1;if(active)pulse--;
- keys.ArrowLeft=active&&turn<0;keys.ArrowRight=active&&turn>0
 }
 function mobileState(){
  if(!mobile)return;
@@ -4820,7 +4810,7 @@ function setupMobile(){
  function spin(e){
   let r=wheel.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1;
   let next=Math.sign(x)*clamp((abs(x)-.085)/.76,0,1);
-  if(next*turn<=0)pulse=.5;
+  
   turn=next;$('rim').style.transform='rotate('+turn*125+'deg)'
  }
  function pedal(e){
@@ -4830,7 +4820,7 @@ function setupMobile(){
  }
  function lift(e){
   if(e.pointerId===wheelID){
-   wheelID=null;turn=pulse=0;wheel.classList.remove('held');$('rim').style.transform='';
+   wheelID=null;turn=0;wheel.classList.remove('held');$('rim').style.transform='';
    keys.ArrowLeft=keys.ArrowRight=false
   }
   if(fingers.delete(e.pointerId))updatePad()
