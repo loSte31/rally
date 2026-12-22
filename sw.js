@@ -1,5 +1,5 @@
 // Only static files under this repository. No maps, API calls or shared replays.
-const root=self.registration.scope, prefix='arc:'+root, version=prefix+'20.1';
+const root=self.registration.scope, prefix='arc:'+root, version=prefix+'21.0';
 const assets=['index.html','config.json','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','privacy.html'].map(p=>new URL(p,root).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version);
